@@ -34,6 +34,7 @@ import sobemChamas from './songs/sobem-chamas';
 import caminharei from './songs/caminharei';
 import deusEstaAqui from './songs/deus-esta-aqui';
 import aleluia2 from './songs/aleluia-2';
+import eOMeuCorpo from './songs/e-o-meu-corpo';
 import tomoEstePaoEEsteVinho from './songs/tomo-este-pao-e-este-vinho';
 import aveMariaGratiaPlena from './songs/ave-maria-gratia-plena';
 import eImpossivel from './songs/e-impossivel';
@@ -75,6 +76,7 @@ export const cancoes = [
   caminharei,
   deusEstaAqui,
   aleluia2,
+  eOMeuCorpo,
   tomoEstePaoEEsteVinho,
   aveMariaGratiaPlena,
   eImpossivel,
