@@ -1,29 +1,21 @@
 /* Backdrop, material and motion come from src/styles/dialog.module.css; this is the builder's size */
 .panel {
-  max-width: 960px;
+  container: songbook / size;
+  max-width: 60rem;
   height: 85vh;
   height: 85dvh;
   display: flex;
   flex-direction: column;
-  overflow: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .panelHeader {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  padding: 1.25rem 1.5rem;
+  gap: var(--spacing-md);
+  padding: var(--spacing-md) var(--spacing-lg);
   border-bottom: 1px solid var(--color-gray-200);
-}
-
-/* One line under the title says what the builder makes */
-.panelLead {
-  flex-basis: 100%;
-  order: 1;
-  margin-top: var(--spacing-xs);
-  font-size: var(--font-size-sm);
-  color: var(--color-gray-500);
 }
 
 .field {
@@ -45,6 +37,8 @@
   font-size: var(--font-size-lg);
   font-weight: 800;
   color: var(--color-green-dark);
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .closeBtn {
@@ -66,31 +60,162 @@
   color: var(--color-black);
 }
 
-/* ── Body ── */
-.panelBody {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  flex: 1;
-  min-height: 0;
-  overflow: hidden;
+.modePicker {
+  display: flex;
+  margin-left: auto;
+  padding: var(--spacing-xs);
+  border-radius: var(--radius-md);
+  background: var(--color-gray-100);
 }
 
-/* ── Columns ── */
+.modePicker button {
+  padding: var(--spacing-xs) var(--spacing-md);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-gray-700);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  cursor: pointer;
+  transition: var(--transition-interactive);
+}
+
+.modePicker button[aria-pressed="true"] {
+  background: var(--color-green-dark);
+  color: var(--color-white);
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+  min-height: 0;
+  flex: 1;
+}
+
+.disclosure {
+  flex: none;
+}
+
+.disclosure ~ .disclosure {
+  border-top: 1px solid var(--color-gray-200);
+}
+
+.disclosure summary {
+  padding-block: var(--spacing-sm);
+  cursor: pointer;
+  color: var(--color-gray-700);
+  font-weight: 700;
+  font-size: var(--font-size-sm);
+}
+
+.disclosure[open] {
+  padding-bottom: var(--spacing-md);
+}
+
+.draftWarning {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--spacing-xs) var(--spacing-md);
+  padding: var(--spacing-xs) var(--spacing-md);
+  background: var(--color-yellow-light);
+  color: var(--color-gray-900);
+  font-size: var(--font-size-sm);
+}
+
+.downloadBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-sm) var(--spacing-md);
+  border-top: 1px solid var(--color-gray-200);
+  font-size: var(--font-size-sm);
+  color: var(--color-gray-700);
+}
+
+.massFields {
+  display: grid;
+  gap: var(--spacing-md);
+  overflow-y: auto;
+  padding: var(--spacing-sm) var(--spacing-xs);
+  overscroll-behavior: contain;
+}
+
+.momentRow,
+.momentHeader,
+.momentFilters {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.momentSlot {
+  flex: 1;
+  min-width: 0;
+  gap: var(--spacing-sm);
+}
+
+.momentName {
+  font-size: var(--font-size-base);
+  color: var(--color-black);
+}
+
+.momentChoice {
+  font-size: var(--font-size-sm);
+  color: var(--color-gray-600);
+}
+
+.emptySearch {
+  display: grid;
+  justify-items: start;
+  gap: var(--spacing-sm);
+  padding-block: var(--spacing-sm);
+  font-size: var(--font-size-sm);
+  color: var(--color-gray-700);
+}
+
+.momentSlot svg {
+  flex-shrink: 0;
+  color: var(--color-green-dark);
+}
+
+.momentSlot:active,
+.momentPicker button:active {
+  background: var(--color-green-light);
+}
+
+.momentHeader,
+.momentFilters {
+  margin-bottom: var(--spacing-sm);
+}
+
+.momentHeader h3 {
+  margin: 0;
+}
+
+.massSummary {
+  padding-left: var(--spacing-lg);
+  font-size: var(--font-size-sm);
+  color: var(--color-gray-700);
+}
+
 .pickerCol {
   padding: 1.25rem;
-  border-right: 1px solid var(--color-gray-200);
+  flex: 1;
   display: flex;
   flex-direction: column;
   min-height: 0;
 }
 
 .builderCol {
-  padding: 1.25rem;
+  border-left: 1px solid var(--color-gray-200);
+  padding: var(--spacing-md);
   display: flex;
   flex-direction: column;
   min-height: 0;
-  /* The one scroller: settings, the chosen songs and the "está pronto" card scroll together
-     under the pinned Download button */
+  flex: 1;
   overflow-y: auto;
   overscroll-behavior: contain;
 }
@@ -122,7 +247,7 @@
   min-width: 0;
 }
 
-/* Phones: the search hint gets the room ("Todas (34)" needs little) */
+/* Leave room for the search hint while keeping the filter on the same row. */
 @media (max-width: 768px) {
   .pickerFilter {
     flex-basis: 7.5rem;
@@ -151,6 +276,13 @@
   font-size: var(--font-size-xs);
   line-height: 1.45;
   color: var(--color-gray-500);
+}
+
+.coverHint {
+  font-size: var(--font-size-sm);
+  color: var(--color-gray-700);
+  overflow-wrap: anywhere;
+  white-space: pre-line;
 }
 
 .searchIcon {
@@ -182,22 +314,38 @@
 }
 
 /* ── Song picker list ── */
+.keyboardHint {
+  display: none;
+  margin-bottom: var(--spacing-xs);
+  color: var(--color-gray-700);
+  font-size: var(--font-size-xs);
+}
+
+.pickerCol:has(.songList .songItem:focus-visible) .keyboardHint {
+  display: block;
+}
+
 .songListWrapper {
   position: relative;
   flex: 1;
   min-height: 0;
 }
 
-.songListWrapper::after {
-  content: '';
+.reviewShortcut {
   position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 2.5rem;
-  background: linear-gradient(to bottom, transparent, var(--color-white));
+  top: var(--spacing-xs);
+  left: var(--spacing-xs);
+  z-index: 2;
+  padding: var(--spacing-sm) var(--spacing-md);
+  background: var(--color-green-dark);
+  color: var(--color-white);
+  border-radius: var(--radius-sm);
+  font: inherit;
+}
+
+.reviewShortcut:not(:focus-visible) {
+  clip-path: inset(50%);
   pointer-events: none;
-  z-index: 1;
 }
 
 .songList {
@@ -205,8 +353,8 @@
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
-  padding-bottom: 2rem;
+  gap: var(--spacing-xs);
+  padding-bottom: var(--spacing-xs);
 }
 
 .songItem {
@@ -224,8 +372,9 @@
   text-align: left;
 }
 
-.songItem:hover {
-  border-color: var(--color-green);
+/* An inset ring stays visible on the first and last rows of the scroller. */
+.songList .songItem:focus-visible {
+  outline-offset: -2px;
 }
 
 .songItemSelected {
@@ -246,18 +395,21 @@
   color: var(--color-gray-500);
 }
 
-.songItem:hover .songAdd {
-  color: var(--color-green-dark);
+@media (hover: hover) {
+  .songItem:hover {
+    border-color: var(--color-green);
+  }
+
+  .songItem:hover .songAdd {
+    color: var(--color-green-dark);
+  }
 }
 
 /* ── Settings ── */
 .settings {
   display: flex;
   flex-direction: column;
-  gap: 0.6rem;
-  margin-bottom: 1.25rem;
-  padding-bottom: 1.25rem;
-  border-bottom: 1px solid var(--color-gray-200);
+  gap: var(--spacing-sm);
 }
 
 .input,
@@ -333,25 +485,29 @@
 /* ── Switch toggle ── */
 .switchGroup {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 1rem;
 }
 
+.chordToggle,
 .switchRow {
   display: flex;
   align-items: center;
   gap: 0.5rem;
 }
 
-.switchLabel {
+.chordToggle {
+  padding: 0;
+  background: transparent;
+  border-radius: var(--radius-sm);
+  font-family: inherit;
   font-size: var(--font-size-sm);
   font-weight: 700;
   color: var(--color-gray-500);
 }
 
-
-
-.switch {
+.switchTrack {
   position: relative;
   width: 32px;
   height: 18px;
@@ -363,7 +519,7 @@
   flex-shrink: 0;
 }
 
-.switchOn {
+.chordToggle[aria-checked="true"] .switchTrack {
   background: var(--color-green-dark);
 }
 
@@ -379,7 +535,7 @@
   box-shadow: var(--shadow-thumb);
 }
 
-.switchOn .switchThumb {
+.chordToggle[aria-checked="true"] .switchThumb {
   transform: translateX(14px);
 }
 
@@ -419,12 +575,6 @@
 .removeLogoBtn:hover {
   background: var(--color-gray-200);
   color: var(--color-black);
-}
-
-.selectedHeader {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
 }
 
 .clearBtn {
@@ -545,11 +695,29 @@
 /* Touch: dragging needs a mouse, so the grip (and grab cursor) would promise something touch
    can't do; the move buttons do the job, each a full 44px target */
 @media (pointer: coarse) {
+  .layoutBtn,
+  .modePicker button,
+  .chordToggle,
+  .disclosure summary,
+  .closeBtn,
+  .generateBtn,
+  .songItem,
+  .momentPicker button,
+  .momentSlot {
+    min-height: 44px;
+  }
+
+  .closeBtn {
+    min-width: 44px;
+  }
+
   .grip {
     display: none;
   }
 
   /* 16px keeps iOS from zooming on focus */
+  .input,
+  .textarea,
   .pickerSelect,
   .searchInput {
     min-height: 44px;
@@ -562,6 +730,7 @@
     gap: 0.25rem;
   }
 
+  .removeLogoBtn,
   .removeBtn {
     width: 44px;
     height: 44px;
@@ -583,8 +752,7 @@
 .emptyMsg {
   font-size: var(--font-size-sm);
   color: var(--color-gray-500);
-  text-align: center;
-  padding: 2rem 0;
+  padding: var(--spacing-sm) 0;
 }
 
 .undoBtn {
@@ -641,8 +809,7 @@
   border: 1px solid var(--color-green);
   border-radius: var(--radius-sm);
   animation: doneIn 360ms cubic-bezier(0.16, 1, 0.3, 1);
-  /* Clears the Download button pinned at the bottom on phones when scrolled into view */
-  scroll-margin-bottom: 4.5rem;
+  margin-bottom: var(--spacing-sm);
 }
 
 @keyframes doneIn {
@@ -673,9 +840,17 @@
 
 .doneTip {
   margin-top: var(--spacing-xs);
-  font-size: var(--font-size-xs);
+  font-size: var(--font-size-sm);
   line-height: 1.45;
   color: var(--color-gray-700);
+}
+
+.printerSetting {
+  display: block;
+  margin-top: var(--spacing-sm);
+  font-size: var(--font-size-base);
+  font-weight: 700;
+  color: var(--color-gray-900);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -689,7 +864,6 @@
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  margin-top: 1rem;
   padding: 0.75rem 1.5rem;
   font-family: var(--font-family);
   font-size: var(--font-size-sm);
@@ -699,23 +873,19 @@
   border: none;
   border-radius: var(--radius-md);
   cursor: pointer;
+  max-width: 100%;
+  overflow-wrap: anywhere;
   transition: var(--transition-interactive);
-  /* Pinned to the bottom whenever the column scrolls: a white fade above, and a white band over
-     the column's bottom padding so nothing peeks out below */
-  position: sticky;
-  bottom: 0;
-  box-shadow: 0 -0.75rem 0.75rem var(--color-white), 0 1.5rem 0 var(--color-white);
 }
 
 @media (hover: hover) {
-  .generateBtn:hover:not(:disabled) {
+  .generateBtn:hover:not(:disabled):not([aria-disabled="true"]) {
     background: var(--color-green-deep);
   }
 }
 
-/* Solid, not faded: pinned over the scrolling column on phones, a see-through button let the
-   text behind it show through */
-.generateBtn:disabled {
+.generateBtn:disabled,
+.generateBtn[aria-disabled="true"] {
   color: var(--color-gray-500);
   background: var(--color-gray-200);
   cursor: not-allowed;
@@ -729,19 +899,16 @@
     height: 95dvh;
   }
 
-  .panelHeader {
-    padding: 0.75rem 1.25rem;
+  .workspace {
+    display: flex;
+    flex-direction: column;
   }
 
-  .panelBody {
-    grid-template-columns: 1fr;
-    grid-template-rows: 2fr 3fr;
-    overflow: hidden;
+  .panelHeader {
+    padding: var(--spacing-sm) var(--spacing-md);
   }
 
   .pickerCol {
-    border-right: none;
-    border-bottom: 1px solid var(--color-gray-200);
     overflow: hidden;
     padding: 0.75rem;
   }
@@ -751,8 +918,20 @@
     font-size: var(--font-size-xs);
   }
 
+  .workspace:has(.momentPicker) .disclosure {
+    display: none;
+  }
+
   .builderCol {
-    padding: 0.75rem;
+    flex: 0 1 auto;
+    max-height: 55%;
+    padding: 0 var(--spacing-md);
+    border-left: 0;
+    border-top: 1px solid var(--color-gray-200);
+  }
+
+  .disclosure summary {
+    align-content: center;
   }
 
   .settings {
@@ -776,32 +955,199 @@
     gap: 0.4rem;
   }
 
-  .selectedHeader {
-    flex-shrink: 0;
-  }
-
-  .emptyMsg {
-    padding: 1rem 0;
-  }
-
   .selectedItem {
     padding: 0.4rem 0.6rem;
     flex-shrink: 0;
   }
 
   .generateBtn {
-    margin-top: 0.5rem;
     padding: 0.6rem 1rem;
     flex-shrink: 0;
   }
 }
 
-/* Short phones (iPhone SE and smaller): the fixed settings left the selected list 0-40px, so the
-   builder half scrolls as one column instead; settings scroll away and Download stays pinned */
-/* Short phones (SE and below): every line counts, and the title says enough */
-@media (max-width: 768px) and (max-height: 760px) {
-  .panelLead {
-    display: none;
+@container songbook (max-width: 30em) {
+  .panelHeader {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--spacing-xs) var(--spacing-sm);
+  }
+
+  .modePicker {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    margin-left: 0;
+  }
+
+  .modePicker button {
+    flex: 1;
+  }
+
+  .closeBtn {
+    grid-row: 1;
+    grid-column: 2;
   }
 }
 
+/* In a shallow pane the search and filters scroll with the results. */
+@container songbook (max-height: 29em) {
+  .workspace .pickerCol {
+    display: block;
+    overflow-y: auto;
+  }
+
+  .songList {
+    height: auto;
+    overflow: visible;
+  }
+}
+
+/* With little room for the current text size, scroll the dialog. Only the catalogue needs
+   its own height limit, so settings and save warnings cannot squeeze away the songs. */
+@container songbook (max-width: 19em) or ((max-width: 30em) and (max-height: 28em)) {
+  .panelHeader,
+  .workspace,
+  .draftWarning,
+  .downloadBar {
+    flex: none;
+  }
+
+  .workspace,
+  .workspace .pickerCol,
+  .workspace .builderCol {
+    display: block;
+    max-height: none;
+    overflow: visible;
+  }
+
+  .workspace .builderCol {
+    padding: 0 var(--spacing-md);
+    border-left: 0;
+    border-top: 1px solid var(--color-gray-200);
+  }
+
+  .songList,
+  .massFields {
+    height: auto;
+    max-height: clamp(8rem, 35cqh, 18rem);
+    overflow-y: auto;
+    overscroll-behavior: auto;
+  }
+
+  .songItem {
+    flex-shrink: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+@container songbook (max-width: 19em) {
+  .panelHeader,
+  .workspace .pickerCol,
+  .workspace .builderCol,
+  .draftWarning,
+  .downloadBar,
+  .done {
+    padding-inline: var(--spacing-sm);
+  }
+
+  .panelTitle svg {
+    display: none;
+  }
+
+  .modePicker button {
+    padding-inline: var(--spacing-sm);
+  }
+
+  .pickerTools,
+  .downloadBar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .momentHeader,
+  .momentFilters,
+  .switchRow,
+  .logoUpload,
+  .selectedItem {
+    flex-wrap: wrap;
+  }
+
+  .selectedName {
+    flex-basis: calc(100% - 4rem);
+  }
+
+  .selectedItem button:first-of-type {
+    margin-left: auto;
+  }
+
+  .generateBtn svg {
+    flex-shrink: 0;
+  }
+}
+
+@media (forced-colors: active) {
+  .panel {
+    border: 1px solid CanvasText;
+  }
+
+  .closeBtn,
+  .generateBtn,
+  .modePicker button {
+    border: 1px solid ButtonText;
+  }
+
+  .modePicker button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-xs);
+  }
+
+  /* Reserve the same space for each choice so the label stays put when toggled. */
+  :is(.modePicker button, .layoutBtn)[aria-pressed]::after {
+    content: '';
+    width: 0.4em;
+    height: 0.75em;
+    flex: none;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+    visibility: hidden;
+  }
+
+  :is(.modePicker button, .layoutBtn)[aria-pressed="true"]::after {
+    visibility: visible;
+  }
+
+  .switchTrack {
+    forced-color-adjust: none;
+    outline: 1px solid ButtonText;
+    background: ButtonFace;
+  }
+
+  .switchThumb {
+    background: ButtonText;
+  }
+
+  .chordToggle[aria-checked="true"] .switchTrack {
+    background: ButtonText;
+  }
+
+  .chordToggle[aria-checked="true"] .switchThumb {
+    background: ButtonFace;
+  }
+
+  .panel :focus-visible {
+    outline: 2px solid Highlight;
+  }
+}
+
+@media (max-width: 360px) {
+  .searchInput {
+    padding-inline: var(--spacing-sm);
+  }
+
+  .searchIcon {
+    display: none;
+  }
+}

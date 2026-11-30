@@ -2,6 +2,7 @@ import { jsPDF } from 'jspdf';
 import { transposeChord, chordToSolfege } from '../config/chords';
 import { registerNunito } from './pdfFonts';
 import { normalize } from './normalize';
+import { printableCoverText } from './printableCoverText';
 import faviconUrl from '/favicon.png';
 
 const GREEN = [84, 155, 139];
@@ -98,21 +99,36 @@ function parseSegments(line) {
   return segments;
 }
 
-function loadImage(url) {
-  return new Promise((resolve) => {
-    const img = new Image();
-    img.crossOrigin = 'anonymous';
-    img.onload = () => {
-      const canvas = document.createElement('canvas');
-      canvas.width = img.width;
-      canvas.height = img.height;
-      const ctx = canvas.getContext('2d');
-      ctx.drawImage(img, 0, 0);
-      resolve(canvas.toDataURL('image/png'));
-    };
-    img.onerror = () => resolve(null);
-    img.src = url;
-  });
+const PAGE_LOGO_MM = { cover: 36, header: 18 };
+const BOOKLET_LOGO_MM = { cover: 28, header: 11 };
+const groupLogos = new Map();
+
+async function loadGroupLogo(sizeMm) {
+  if (groupLogos.has(sizeMm)) return groupLogos.get(sizeMm);
+  const image = new Image();
+  image.src = faviconUrl;
+  try {
+    await image.decode();
+    // The logo fills a square in print. Keep its shorter side at 300 dpi.
+    const pixels = Math.ceil(sizeMm * 300 / 25.4);
+    const scale = Math.min(1, pixels / Math.min(image.naturalWidth, image.naturalHeight));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(image.naturalWidth * scale);
+    canvas.height = Math.round(image.naturalHeight * scale);
+    const ctx = canvas.getContext('2d');
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+    const png = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+    const data = new Uint8Array(await png.arrayBuffer());
+    groupLogos.set(sizeMm, data);
+    return data;
+  } catch {
+    return null;
+  }
+}
+
+function drawLogo(doc, data, x, y, size) {
+  if (data) doc.addImage(data, 'PNG', x, y, size, size, undefined, 'FAST');
 }
 
 // ══════════════════════════════════════════════
@@ -125,9 +141,7 @@ function drawSongHeader(doc, song, pageW, marginLeft, marginRight, logoData) {
   doc.setFillColor(...GREEN);
   doc.rect(0, 0, pageW, barHeight, 'F');
 
-  if (logoData) {
-    doc.addImage(logoData, 'PNG', pageW - marginRight - 18, 4, 18, 18);
-  }
+  drawLogo(doc, logoData, pageW - marginRight - PAGE_LOGO_MM.header, 4, PAGE_LOGO_MM.header);
 
   const textX = marginLeft;
 
@@ -339,9 +353,7 @@ function drawContinuationHeader(doc, song, pageW, marginLeft) {
 // ══════════════════════════════════════════════
 
 function drawCover(doc, songs, title, description, logoData, pageW, pageH, marginLeft, marginRight) {
-  if (logoData) {
-    doc.addImage(logoData, 'PNG', pageW / 2 - 18, 35, 36, 36);
-  }
+  drawLogo(doc, logoData, (pageW - PAGE_LOGO_MM.cover) / 2, 35, PAGE_LOGO_MM.cover);
 
   doc.setDrawColor(...GREEN);
   doc.setLineWidth(0.8);
@@ -408,9 +420,7 @@ function renderBookletCover(doc, songs, title, description, logoData, ox, oy, pw
   const cx = ox + pw / 2;
   const margin = 10;
 
-  if (logoData) {
-    doc.addImage(logoData, 'PNG', cx - 14, oy + 18, 28, 28);
-  }
+  drawLogo(doc, logoData, cx - BOOKLET_LOGO_MM.cover / 2, oy + 18, BOOKLET_LOGO_MM.cover);
 
   doc.setDrawColor(...GREEN);
   doc.setLineWidth(0.6);
@@ -514,9 +524,7 @@ function renderBookletSongPage(doc, song, logoData, ox, oy, pw, ph, pageNum, sta
     doc.setFillColor(...GREEN);
     doc.rect(ox, oy, pw, barH, 'F');
 
-    if (logoData) {
-      doc.addImage(logoData, 'PNG', ox + pw - margin - 11, oy + 2.5, 11, 11);
-    }
+    drawLogo(doc, logoData, ox + pw - margin - BOOKLET_LOGO_MM.header, oy + 2.5, BOOKLET_LOGO_MM.header);
 
     doc.setFont('Nunito', 'bold');
     doc.setFontSize(9.5);
@@ -666,24 +674,32 @@ function measureSongHeight(doc, song, colWidth, opts, semitones = 0) {
   return h;
 }
 
-// Nunito has no emoji: jsPDF would print them as stray symbols
-const stripEmoji = (text = '') => text
-  .replace(/\p{Extended_Pictographic}|[\u{1F1E6}-\u{1F1FF}]|\uFE0F|\u200D/gu, '')
-  .replace(/\s{2,}/g, ' ')
-  .trim();
-
 export async function generateCompilationPdf({ songs, title: rawTitle, description: rawDescription, layout, includeChords = true, solfege = false, customLogo }) {
-  const title = stripEmoji(rawTitle) || 'Cancioneiro';
-  const description = stripEmoji(rawDescription);
-  const logoData = await loadImage(faviconUrl);
+  const title = printableCoverText(rawTitle) || 'Cancioneiro';
+  const description = printableCoverText(rawDescription);
+  const isHorizontal = layout === 'horizontal';
+  const doc = new jsPDF({
+    unit: 'mm',
+    format: 'a4',
+    orientation: isHorizontal || layout === 'booklet' ? 'landscape' : 'portrait',
+    compress: true,
+    floatPrecision: 'smart',
+  });
+  doc.setProperties({ title });
+  doc.viewerPreferences({ DisplayDocTitle: true });
+  // jsPDF's setLanguage list includes pt and pt-BR but omits pt-PT.
+  doc.internal.events.subscribe('putCatalog', () => doc.internal.write('/Lang (pt-PT)'));
+  const logoSizes = layout === 'booklet' ? BOOKLET_LOGO_MM : PAGE_LOGO_MM;
+  const [logoData] = await Promise.all([
+    loadGroupLogo(customLogo ? logoSizes.header : logoSizes.cover),
+    registerNunito(doc),
+  ]);
   const coverLogo = customLogo || logoData;
+  const pageW = doc.internal.pageSize.getWidth();
+  const pageH = doc.internal.pageSize.getHeight();
 
   // ── Booklet mode ──
   if (layout === 'booklet') {
-    const doc = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'landscape' });
-    await registerNunito(doc);
-    const pageW = doc.internal.pageSize.getWidth();
-    const pageH = doc.internal.pageSize.getHeight();
     const halfW = pageW / 2;
 
     const margin = 10;
@@ -733,6 +749,7 @@ export async function generateCompilationPdf({ songs, title: rawTitle, descripti
     }
 
     const pairs = getBookletPairs(totalVPages);
+    const firstSheets = [];
 
     pairs.forEach(([leftVP, rightVP], idx) => {
       if (idx > 0) doc.addPage();
@@ -743,6 +760,7 @@ export async function generateCompilationPdf({ songs, title: rawTitle, descripti
 
       // Render left half
       const leftPage = vPages[leftVP - 1];
+      if (leftPage?.type === 'song' && !leftPage.isContinuation) firstSheets[leftPage.songIndex] = idx + 1;
       if (leftPage) {
         if (leftPage.type === 'cover') {
           renderBookletCover(doc, songs, title, description, coverLogo, 0, 0, halfW, pageH);
@@ -753,6 +771,7 @@ export async function generateCompilationPdf({ songs, title: rawTitle, descripti
 
       // Render right half
       const rightPage = vPages[rightVP - 1];
+      if (rightPage?.type === 'song' && !rightPage.isContinuation) firstSheets[rightPage.songIndex] = idx + 1;
       if (rightPage) {
         if (rightPage.type === 'cover') {
           renderBookletCover(doc, songs, title, description, coverLogo, halfW, 0, halfW, pageH);
@@ -762,17 +781,13 @@ export async function generateCompilationPdf({ songs, title: rawTitle, descripti
       }
     });
 
+    // Sheets are imposed for folding; keep the bookmarks in the reader's song order.
+    songs.forEach((song, i) => doc.outline.add(null, song.title, { pageNumber: firstSheets[i] }));
     doc.save(`${fileSlug(title)}-livro.pdf`);
     return;
   }
 
   // ── Vertical / Horizontal modes ──
-  const isHorizontal = layout === 'horizontal';
-  const orientation = isHorizontal ? 'landscape' : 'portrait';
-  const doc = new jsPDF({ unit: 'mm', format: 'a4', orientation });
-  await registerNunito(doc);
-  const pageW = doc.internal.pageSize.getWidth();
-  const pageH = doc.internal.pageSize.getHeight();
   const marginLeft = 15;
   const marginRight = 15;
   const marginBottom = 18;
@@ -787,6 +802,7 @@ export async function generateCompilationPdf({ songs, title: rawTitle, descripti
 
   songs.forEach((song) => {
     doc.addPage();
+    doc.outline.add(null, song.title, { pageNumber: doc.getNumberOfPages() });
     const startY = drawSongHeader(doc, song, pageW, marginLeft, marginRight, logoData);
     const availableH = maxY - startY;
 

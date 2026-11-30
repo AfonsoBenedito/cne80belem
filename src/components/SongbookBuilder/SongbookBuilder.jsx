@@ -1,39 +1,106 @@
 import { useState, useRef, useLayoutEffect, useEffect, useCallback } from 'react';
-import { FaMusic, FaTimes, FaGripVertical, FaPlus, FaCheck, FaDownload, FaImage, FaSearch, FaBookOpen, FaFileAlt, FaChevronUp, FaChevronDown } from 'react-icons/fa';
+import { FaMusic, FaTimes, FaGripVertical, FaPlus, FaCheck, FaDownload, FaImage, FaBookOpen, FaFileAlt, FaChevronUp, FaChevronDown } from 'react-icons/fa';
 import { cancoes } from '../../config/cancioneiro';
-import { tagCategories } from '../../config/tags';
+import { massMoments } from '../../config/tags';
 import { useModalDialog } from '../../utils/useModalDialog';
-import { useSongbookDraft, updateDraft, toggleSong as toggleDraftSong } from '../../utils/songbookSelection';
-import { normalize } from '../../utils/normalize';
+import { useSongbookCoverImage } from '../../utils/useSongbookCoverImage';
+import { printableCoverText } from '../../utils/printableCoverText';
+import { useSongbookDraft, useDraftSaveFailed, retryDraftSave, updateDraft, updateCover, toggleSong as toggleDraftSong } from '../../utils/songbookSelection';
+import SongPicker from './SongPicker';
 import styles from './SongbookBuilder.module.css';
 import dialog from '../../styles/dialog.module.css';
 
-const sorted = [...cancoes].sort((a, b) => a.title.localeCompare(b.title, 'pt'));
 const bySlug = new Map(cancoes.map((s) => [s.slug, s]));
 
-// "Mostrar" filter for the picker: only tags that some song carries, with their counts, so an
-// option never leads to an empty list
-const pickerGroups = tagCategories
-  .map((cat) => ({
-    ...cat,
-    tags: cat.tags
-      .map((t) => ({ ...t, count: cancoes.filter((s) => s.tags?.includes(t.value)).length }))
-      .filter((t) => t.count > 0),
-  }))
-  .filter((cat) => cat.tags.length > 0);
+function MassPicker({ choices }) {
+  const [moment, setMoment] = useState(null);
+  const lastMoment = useRef(null);
+  const slotList = useRef(null);
+  const backButton = useRef(null);
+
+  useLayoutEffect(() => {
+    if (moment) backButton.current?.focus();
+    else if (lastMoment.current) slotList.current?.querySelector(`[data-moment="${lastMoment.current}"]`)?.focus();
+  }, [moment]);
+
+  function assignSong(value, slug) {
+    updateDraft((draft) => ({ massChoices: { ...draft.massChoices, [value]: slug } }));
+  }
+
+  if (moment) {
+    return (
+      <SongPicker
+        moment={moment}
+        backRef={backButton}
+        onBack={() => setMoment(null)}
+        isSelected={(slug) => choices[moment.value] === slug}
+        onChoose={(song) => {
+          assignSong(moment.value, song.slug);
+          setMoment(null);
+        }}
+      />
+    );
+  }
+
+  return (
+    <div className={styles.pickerCol}>
+      <h3 className={styles.colTitle}>Momentos da Missa</h3>
+      <p className={styles.formatHint}>Escolhe os momentos da Missa. Só os que tiverem cântico entram no PDF.</p>
+      <div className={styles.massFields} ref={slotList}>
+        {massMoments.map((item) => {
+          const song = bySlug.get(choices[item.value]);
+          return (
+            <div className={styles.momentRow} key={item.value}>
+              <button
+                data-moment={item.value}
+                className={`${styles.songItem} ${styles.momentSlot} ${song ? styles.songItemSelected : ''}`}
+                onClick={() => {
+                  lastMoment.current = item.value;
+                  setMoment(item);
+                }}
+              >
+                <span className={styles.field}>
+                  <strong className={styles.momentName}>{item.label}</strong>
+                  <span className={styles.momentChoice}>{song?.title || 'Escolher cântico'}</span>
+                </span>
+                {song ? <FaMusic aria-hidden="true" /> : <FaPlus aria-hidden="true" />}
+              </button>
+              {song && (
+                <button
+                  className={styles.removeBtn}
+                  aria-label={`Retirar cântico de ${item.label}`}
+                  onClick={(event) => {
+                    event.currentTarget.previousElementSibling.focus();
+                    assignSong(item.value, '');
+                  }}
+                >
+                  <FaTimes aria-hidden="true" />
+                </button>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
 
 // What each format prints, shown under the choice
 const FORMAT_HINTS = {
   vertical: 'Folhas A4 ao alto, com as canções em duas colunas.',
   horizontal: 'Folhas A4 deitadas, com uma a três colunas conforme o tamanho de cada canção.',
-  booklet: 'Um livrinho A5: cada folha A4 deitada leva duas páginas lado a lado, para dobrar ao meio. Como imprimir, dizemos-te quando o PDF estiver pronto.',
+  booklet: 'Duas páginas A5 por lado de cada folha A4, para dobrar ao meio.',
 };
 
 // How the confirmation names each format, and the one printing step each needs
 const FORMAT_DONE = {
   vertical: { name: 'Vertical', tip: 'Imprime em A4, ao alto.' },
   horizontal: { name: 'Horizontal', tip: 'Imprime em A4, com a folha deitada.' },
-  booklet: { name: 'Livro A5', tip: 'Imprime frente e verso, virando pela margem curta, e dobra as folhas ao meio: fica um livrinho.' },
+  booklet: {
+    name: 'Livro A5',
+    printerSetting: 'Virar pela margem curta',
+    tip: 'Imprime frente e verso em A4 na horizontal. Dobra as folhas ao meio.',
+  },
 };
 
 const loadCompilationPdf = () => import('../../utils/generateCompilationPdf');
@@ -53,9 +120,14 @@ function toCoverPng(file) {
       const canvas = document.createElement('canvas');
       canvas.width = side;
       canvas.height = side;
-      canvas.getContext('2d').drawImage(img, (side - w * k) / 2, (side - h * k) / 2, w * k, h * k);
-      URL.revokeObjectURL(url);
-      resolve(canvas.toDataURL('image/png'));
+      try {
+        canvas.getContext('2d').drawImage(img, (side - w * k) / 2, (side - h * k) / 2, w * k, h * k);
+        resolve(canvas.toDataURL('image/png'));
+      } catch (error) {
+        reject(error);
+      } finally {
+        URL.revokeObjectURL(url);
+      }
     };
     img.onerror = () => {
       URL.revokeObjectURL(url);
@@ -65,45 +137,66 @@ function toCoverPng(file) {
   });
 }
 
-export default function SongbookBuilder({ onClose }) {
+export default function SongbookBuilder({ onClose, triggerRef }) {
   // Chosen songs and settings live in the shared draft: they survive closing the builder and are
   // also filled from the song list and the song pages
   const draft = useSongbookDraft();
-  const { title, description, layout, includeChords, solfege } = draft;
-  const selected = draft.slugs.map((slug) => bySlug.get(slug)).filter(Boolean);
+  const draftSaveFailed = useDraftSaveFailed();
+  const { layout, includeChords, solfege } = draft;
+  const { title, description } = draft.covers[draft.mode];
+  const isMass = draft.mode === 'missa';
+  const defaultTitle = isMass ? 'Cânticos da Missa' : 'Cancioneiro';
+  const coverTitle = printableCoverText(title) || defaultTitle;
+  const coverDescription = printableCoverText(description);
+  const showTitleHint = Boolean(title.trim()) && title.trim().normalize('NFC') !== coverTitle;
+  const showDescriptionHint = description.trim().normalize('NFC') !== coverDescription;
+  const selected = isMass ? massMoments.flatMap(({ value, label }) => {
+    const song = bySlug.get(draft.massChoices[value]);
+    return song ? [{ ...song, title: `${label} — ${song.title}` }] : [];
+  }) : draft.slugs.map((slug) => bySlug.get(slug)).filter(Boolean);
   const setSelected = (next) => {
     const items = typeof next === 'function' ? next(selected) : next;
     updateDraft({ slugs: items.map((song) => song.slug) });
   };
-  const setTitle = (v) => updateDraft({ title: v });
-  const setDescription = (v) => updateDraft({ description: v });
   const setLayout = (v) => updateDraft({ layout: v });
   const setIncludeChords = (fn) => updateDraft((d) => ({ includeChords: fn(d.includeChords) }));
   const setSolfege = (fn) => updateDraft((d) => ({ solfege: fn(d.solfege) }));
-  const [pickerTag, setPickerTag] = useState('');
   const [generating, setGenerating] = useState(false);
   // Guards double taps within one frame, before the disabled state renders
   const generatingRef = useRef(false);
-  const [customLogo, setCustomLogo] = useState(null);
+  const { image: customLogo, saveFailed: logoSaveFailed, changeImage } = useSongbookCoverImage();
+  const logoRequest = useRef(0);
+  const [readingLogo, setReadingLogo] = useState(false);
   const [logoError, setLogoError] = useState('');
-  const [search, setSearch] = useState('');
   const [announcement, setAnnouncement] = useState('');
-  const [generateError, setGenerateError] = useState('');
   // The songs a «Retirar todas» took away, so one tap can put them back
   const [cleared, setCleared] = useState(null);
-  // What the last PDF was made from. The confirmation stays only while the draft still matches,
-  // so it never vouches for a PDF that no longer reflects the songs or settings on screen.
-  const [madeFrom, setMadeFrom] = useState(null);
-  const doneRef = useRef(null);
-  const draftKey = JSON.stringify([draft.slugs, title, description, layout, includeChords, solfege, !!customLogo]);
-  const done = madeFrom === draftKey;
-  // On phones the builder column scrolls, and the confirmation can land below the fold
+  // Only show the result while its songs, cover and print settings still match the draft.
+  const [exportResult, setExportResult] = useState(null);
+  const resultRef = useRef(null);
+  const draftKey = JSON.stringify([draft.mode, isMass ? draft.massChoices : draft.slugs, coverTitle, coverDescription, layout, includeChords, solfege]);
+  const currentResult = exportResult?.key === draftKey && exportResult.logo === customLogo ? exportResult : null;
+  const done = currentResult?.status === 'ready';
   useEffect(() => {
-    if (done) doneRef.current?.scrollIntoView({ block: 'nearest' });
-  }, [done]);
+    if (currentResult) resultRef.current?.scrollIntoView({ block: 'nearest' });
+  }, [currentResult]);
   const undoRef = useRef(null);
   const panelRef = useRef(null);
-  useModalDialog(panelRef, onClose);
+  const downloadRef = useRef(null);
+  useModalDialog(panelRef, onClose, triggerRef);
+
+  const selectionPanel = useRef(null);
+  const printPanel = useRef(null);
+  useLayoutEffect(() => {
+    const desktop = window.matchMedia('(min-width: 769px)');
+    function setDefaultPanels() {
+      selectionPanel.current.open = desktop.matches;
+      printPanel.current.open = desktop.matches;
+    }
+    setDefaultPanels();
+    desktop.addEventListener('change', setDefaultPanels);
+    return () => desktop.removeEventListener('change', setDefaultPanels);
+  }, []);
 
   const logoInputRef = useRef(null);
   const dragSlug = useRef(null);
@@ -152,6 +245,20 @@ export default function SongbookBuilder({ onClose }) {
     toggleDraftSong(song.slug);
   }
 
+  function reviewSelection() {
+    selectionPanel.current.open = true;
+    selectionPanel.current.querySelector('summary').focus();
+  }
+
+  function removeSelected(song, index) {
+    const neighbor = selected[index + 1] || selected[index - 1];
+    const focusTarget = itemRefs.current[neighbor?.slug]?.querySelector('[data-remove-song]')
+      || selectionPanel.current.querySelector('summary');
+    focusTarget.focus();
+    toggleSong(song);
+    setAnnouncement(`«${song.title}» retirada do cancioneiro.`);
+  }
+
   function clearAll() {
     setCleared(draft.slugs);
     setSelected([]);
@@ -160,13 +267,17 @@ export default function SongbookBuilder({ onClose }) {
   }
 
   function undoClear() {
+    reviewSelection();
     updateDraft({ slugs: cleared });
     setAnnouncement(`${cleared.length} ${cleared.length === 1 ? 'canção reposta' : 'canções repostas'}`);
     setCleared(null);
   }
 
-  function isSelected(slug) {
-    return draft.slugs.includes(slug);
+  function retrySave() {
+    if (!retryDraftSave()) return;
+    setAnnouncement('Alterações guardadas neste dispositivo.');
+    const nextFocus = selected.length ? downloadRef.current : panelRef.current;
+    nextFocus?.focus();
   }
 
   function handleDragStart(e, song) {
@@ -208,27 +319,42 @@ export default function SongbookBuilder({ onClose }) {
     const input = e.target;
     const file = input.files?.[0];
     if (!file) return;
-    try {
-      setCustomLogo(await toCoverPng(file));
-      setLogoError('');
-    } catch {
-      setLogoError('Não foi possível abrir esta imagem. Experimenta um PNG ou um JPG.');
-    }
-    // Picking the same file again after an error still fires a change
     input.value = '';
+    const request = ++logoRequest.current;
+    setReadingLogo(true);
+    setLogoError('');
+    try {
+      const image = await toCoverPng(file);
+      if (request === logoRequest.current && input.isConnected) changeImage(image);
+    } catch {
+      if (request === logoRequest.current) setLogoError('Não foi possível abrir esta imagem. Experimenta um PNG ou um JPG.');
+    } finally {
+      if (request === logoRequest.current) setReadingLogo(false);
+    }
+  }
+
+  function removeLogo() {
+    logoRequest.current++;
+    setReadingLogo(false);
+    setLogoError('');
+    changeImage(null);
   }
 
   async function handleGenerate() {
-    if (selected.length === 0 || generatingRef.current) return;
+    if (selected.length === 0 || generatingRef.current || readingLogo) return;
     generatingRef.current = true;
     setGenerating(true);
-    setGenerateError('');
+    setExportResult(null);
+    const source = { key: draftKey, logo: customLogo };
     let generateCompilationPdf;
     try {
       ({ generateCompilationPdf } = await loadCompilationPdf());
     } catch {
       // The generator is loaded on demand, so an offline tap fails here
-      setGenerateError('Não foi possível carregar o gerador de PDF. Verifica a ligação à internet e tenta outra vez.');
+      setExportResult({
+        ...source, status: 'error',
+        message: 'Não foi possível carregar o gerador de PDF. Verifica a ligação à internet e tenta outra vez.',
+      });
       generatingRef.current = false;
       setGenerating(false);
       return;
@@ -236,18 +362,21 @@ export default function SongbookBuilder({ onClose }) {
     try {
       await generateCompilationPdf({
         songs: selected,
-        title: title || 'Cancioneiro',
-        description,
+        title: coverTitle,
+        description: coverDescription,
         layout,
         includeChords,
         solfege,
         customLogo,
       });
-      setMadeFrom(draftKey);
+      setExportResult({ ...source, status: 'ready' });
     } catch {
-      setGenerateError(customLogo
-        ? 'Não foi possível gerar o PDF. Tenta outra vez; se voltar a falhar, retira a imagem da capa.'
-        : 'Não foi possível gerar o PDF. Tenta outra vez daqui a pouco.');
+      setExportResult({
+        ...source, status: 'error',
+        message: customLogo
+          ? 'Não foi possível gerar o PDF. Tenta novamente. Se voltar a falhar, retira a imagem da capa.'
+          : 'Não foi possível gerar o PDF. Tenta novamente.',
+      });
     } finally {
       generatingRef.current = false;
       setGenerating(false);
@@ -263,292 +392,295 @@ export default function SongbookBuilder({ onClose }) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="builder-title"
-        aria-describedby="builder-lead"
         tabIndex={-1}
       >
         <div className={styles.panelHeader}>
           <h2 className={styles.panelTitle} id="builder-title">
             <FaMusic size={16} aria-hidden="true" /> Faz o teu Cancioneiro
           </h2>
-          <p className={styles.panelLead} id="builder-lead">Escolhe as canções e descarrega-as num PDF pronto a imprimir.</p>
+          <div className={styles.modePicker} role="group" aria-label="Modo do cancioneiro">
+            {['livre', 'missa'].map((mode) => (
+              <button
+                key={mode}
+                aria-pressed={draft.mode === mode}
+                onClick={() => updateDraft({ mode })}
+              >
+                {mode === 'missa' ? 'Missa' : 'Livre'}
+              </button>
+            ))}
+          </div>
           <button className={styles.closeBtn} onClick={onClose} aria-label="Fechar">
             <FaTimes size={16} aria-hidden="true" />
           </button>
         </div>
 
-        <div className={styles.panelBody}>
-          {/* Left: Song picker */}
-          <div className={styles.pickerCol}>
-            <h3 className={styles.colTitle}>Canções disponíveis</h3>
-            <div className={styles.pickerTools}>
-            <div className={styles.searchWrapper}>
-              <FaSearch size={12} className={styles.searchIcon} aria-hidden="true" />
-              <input
-                type="search"
-                aria-label="Procurar canção pelo título"
-                placeholder="Procurar pelo título"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                className={styles.searchInput}
-              />
-            </div>
-            <label className={styles.pickerFilter}>
-              <span className={styles.srOnly}>Mostrar</span>
-              <select
-                value={pickerTag}
-                onChange={(e) => setPickerTag(e.target.value)}
-                className={styles.pickerSelect}
-              >
-                <option value="">Todas ({sorted.length})</option>
-                {pickerGroups.map((cat) => (
-                  <optgroup key={cat.key} label={cat.label}>
-                    {cat.tags.map((t) => (
-                      <option key={t.value} value={t.value}>{t.label} ({t.count})</option>
-                    ))}
-                  </optgroup>
-                ))}
-              </select>
-            </label>
-            </div>
-            <div className={styles.songListWrapper}>
-              <div className={styles.songList}>
-                {sorted
-                  .filter((song) => normalize(song.title).includes(normalize(search)))
-                  .filter((song) => !pickerTag || song.tags?.includes(pickerTag))
-                  .map((song) => (
-                  <button
-                    key={song.slug}
-                    className={`${styles.songItem} ${isSelected(song.slug) ? styles.songItemSelected : ''}`}
-                    onClick={() => toggleSong(song)}
-                    aria-pressed={isSelected(song.slug)}
-                  >
-                    <span className={styles.songName}>{song.title}</span>
-                    {isSelected(song.slug) ? (
-                      <FaCheck size={12} className={styles.songCheck} aria-hidden="true" />
-                    ) : (
-                      <FaPlus size={12} className={styles.songAdd} aria-hidden="true" />
-                    )}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          {/* Right: Selected + settings */}
+        <div className={styles.workspace}>
+          {isMass ? (
+            <MassPicker choices={draft.massChoices} />
+          ) : (
+            <SongPicker
+              onChoose={toggleSong}
+              isSelected={(slug) => draft.slugs.includes(slug)}
+              onReview={reviewSelection}
+            />
+          )}
           <div className={styles.builderCol}>
-            <div className={styles.settings}>
-              <label className={styles.field}>
-                <span className={styles.fieldLabel}>Título da capa</span>
-                {/* The placeholder is the real default: an empty title prints as «Cancioneiro» */}
-                <input
-                  type="text"
-                  placeholder="Cancioneiro"
-                  maxLength={60}
-                  value={title}
-                  onChange={(e) => setTitle(e.target.value)}
-                  className={styles.input}
-                />
-              </label>
-              <label className={styles.field}>
-                <span className={styles.fieldLabel}>Descrição (opcional)</span>
-                <textarea
-                  placeholder="Aparece na capa, por baixo do título"
-                  maxLength={200}
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                  className={styles.textarea}
-                  rows={2}
-                />
-              </label>
-              <div className={styles.layoutPicker} role="group" aria-labelledby="builder-format">
-                <span className={styles.layoutLabel} id="builder-format">Formato:</span>
-                <button
-                  className={`${styles.layoutBtn} ${layout === 'vertical' ? styles.layoutBtnActive : ''}`}
-                  onClick={() => setLayout('vertical')}
-                  aria-pressed={layout === 'vertical'}
-                >
-                  <FaFileAlt size={11} aria-hidden="true" />
-                  Vertical
+            <details ref={selectionPanel} className={styles.disclosure}>
+              <summary>Canções escolhidas</summary>
+              {!isMass && selected.length > 0 && (
+                <button className={styles.clearBtn} onClick={clearAll}>
+                  Retirar todas
                 </button>
-                <button
-                  className={`${styles.layoutBtn} ${layout === 'horizontal' ? styles.layoutBtnActive : ''}`}
-                  onClick={() => setLayout('horizontal')}
-                  aria-pressed={layout === 'horizontal'}
-                >
-                  <FaFileAlt size={11} style={{ transform: 'rotate(-90deg)' }} aria-hidden="true" />
-                  Horizontal
-                </button>
-                <button
-                  className={`${styles.layoutBtn} ${layout === 'booklet' ? styles.layoutBtnActive : ''}`}
-                  onClick={() => setLayout('booklet')}
-                  aria-pressed={layout === 'booklet'}
-                >
-                  <FaBookOpen size={11} aria-hidden="true" />
-                  Livro
-                </button>
-              </div>
-              <p className={styles.formatHint} aria-live="polite">{FORMAT_HINTS[layout]}</p>
-              <div className={styles.optionsRow}>
-                <div className={styles.logoUpload}>
-                  <span className={styles.layoutLabel}>Capa:</span>
-                  <input
-                    ref={logoInputRef}
-                    type="file"
-                    accept="image/*"
-                    onChange={handleLogoUpload}
-                    className={styles.hiddenInput}
-                  />
-                  <button
-                    className={`${styles.layoutBtn} ${customLogo ? styles.layoutBtnActive : ''}`}
-                    onClick={() => logoInputRef.current?.click()}
-                  >
-                    <FaImage size={11} aria-hidden="true" />
-                    {customLogo ? 'Trocar imagem' : 'Trocar o logótipo'}
-                  </button>
-                  {customLogo && (
-                    <>
-                      <img src={customLogo} alt="Imagem escolhida para a capa" className={styles.logoPreview} />
+              )}
+
+              {isMass && selected.length > 0 ? (
+                <ul className={styles.massSummary}>
+                  {selected.map((song) => <li key={song.title}>{song.title}</li>)}
+                </ul>
+              ) : !isMass && selected.length === 0 && cleared?.length > 0 ? (
+                <p className={styles.emptyMsg} role="status">
+                  {cleared.length === 1 ? 'Retiraste 1 canção.' : `Retiraste ${cleared.length} canções.`}{' '}
+                  <button ref={undoRef} className={styles.undoBtn} onClick={undoClear}>Repor</button>
+                </p>
+              ) : selected.length === 0 ? (
+                <p className={styles.emptyMsg}>
+                  {isMass ? 'Escolhe um cântico num dos momentos da Missa.' : 'Escolhe as canções que queres incluir. Podes ordená-las aqui.'}
+                </p>
+              ) : (
+                <div className={styles.selectedList}>
+                  {selected.map((song, idx) => (
+                    <div
+                      key={song.slug}
+                      ref={setItemRef(song.slug)}
+                      className={styles.selectedItem}
+                      draggable
+                      onDragStart={(e) => handleDragStart(e, song)}
+                      onDragEnter={() => handleDragEnter(song.slug)}
+                      onDragEnd={handleDragEnd}
+                      onDragOver={(e) => e.preventDefault()}
+                    >
+                      <FaGripVertical size={12} className={styles.grip} aria-hidden="true" />
+                      <span className={styles.selectedNum}>{idx + 1}.</span>
+                      <span className={styles.selectedName}>{song.title}</span>
+                      {/* aria-disabled, not disabled: a disabled button would drop focus as its song reaches the end */}
                       <button
-                        className={styles.removeLogoBtn}
-                        onClick={() => { setCustomLogo(null); if (logoInputRef.current) logoInputRef.current.value = ''; }}
-                        aria-label="Voltar ao logótipo do Agrupamento"
+                        className={styles.removeBtn}
+                        onClick={() => moveSong(idx, -1)}
+                        aria-disabled={idx === 0 || undefined}
+                        aria-label={`Subir «${song.title}»`}
+                      >
+                        <FaChevronUp size={10} aria-hidden="true" />
+                      </button>
+                      <button
+                        className={styles.removeBtn}
+                        onClick={() => moveSong(idx, 1)}
+                        aria-disabled={idx === selected.length - 1 || undefined}
+                        aria-label={`Descer «${song.title}»`}
+                      >
+                        <FaChevronDown size={10} aria-hidden="true" />
+                      </button>
+                      <button
+                        className={styles.removeBtn}
+                        data-remove-song
+                        onClick={() => removeSelected(song, idx)}
+                        aria-label={`Remover «${song.title}»`}
                       >
                         <FaTimes size={10} aria-hidden="true" />
                       </button>
-                    </>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </details>
+
+            <p className={styles.srOnly} aria-live="polite">{announcement}</p>
+
+            <details ref={printPanel} className={styles.disclosure}>
+              <summary>Capa e impressão</summary>
+              <div className={styles.settings}>
+                <div className={styles.field}>
+                  <label className={styles.fieldLabel} htmlFor="cover-title">Título da capa</label>
+                  <input
+                    id="cover-title"
+                    aria-describedby={showTitleHint ? 'cover-title-hint' : undefined}
+                    type="text"
+                    placeholder={defaultTitle}
+                    maxLength={60}
+                    value={title}
+                    onChange={(e) => updateCover(draft.mode, { title: e.target.value })}
+                    className={styles.input}
+                  />
+                  {showTitleHint && (
+                    <p id="cover-title-hint" className={styles.coverHint} role="status">
+                      O título no PDF será «{coverTitle}».
+                    </p>
                   )}
                 </div>
-                {logoError && <p className={styles.logoError} role="alert">{logoError}</p>}
-                <div className={styles.switchGroup}>
-                  <div className={styles.switchRow}>
-                    <span className={styles.switchLabel}>Acordes</span>
+                <div className={styles.field}>
+                  <label className={styles.fieldLabel} htmlFor="cover-description">Descrição (opcional)</label>
+                  <textarea
+                    id="cover-description"
+                    aria-describedby={showDescriptionHint ? 'cover-description-hint' : undefined}
+                    placeholder="Aparece na capa, por baixo do título"
+                    maxLength={200}
+                    value={description}
+                    onChange={(e) => updateCover(draft.mode, { description: e.target.value })}
+                    className={styles.textarea}
+                    rows={2}
+                  />
+                  {showDescriptionHint && (
+                    <p id="cover-description-hint" className={styles.coverHint} role="status">
+                      {coverDescription ? `No PDF, a descrição será «${coverDescription}».` : 'A descrição ficará em branco no PDF.'}
+                    </p>
+                  )}
+                </div>
+                <div className={styles.layoutPicker} role="group" aria-labelledby="builder-format">
+                  <span className={styles.layoutLabel} id="builder-format">Formato:</span>
+                  <button
+                    className={`${styles.layoutBtn} ${layout === 'vertical' ? styles.layoutBtnActive : ''}`}
+                    onClick={() => setLayout('vertical')}
+                    aria-pressed={layout === 'vertical'}
+                  >
+                    <FaFileAlt size={11} aria-hidden="true" />
+                    Vertical
+                  </button>
+                  <button
+                    className={`${styles.layoutBtn} ${layout === 'horizontal' ? styles.layoutBtnActive : ''}`}
+                    onClick={() => setLayout('horizontal')}
+                    aria-pressed={layout === 'horizontal'}
+                  >
+                    <FaFileAlt size={11} style={{ transform: 'rotate(-90deg)' }} aria-hidden="true" />
+                    Horizontal
+                  </button>
+                  <button
+                    className={`${styles.layoutBtn} ${layout === 'booklet' ? styles.layoutBtnActive : ''}`}
+                    onClick={() => setLayout('booklet')}
+                    aria-pressed={layout === 'booklet'}
+                  >
+                    <FaBookOpen size={11} aria-hidden="true" />
+                    Livro
+                  </button>
+                </div>
+                <p className={styles.formatHint} aria-live="polite">{FORMAT_HINTS[layout]}</p>
+                <div className={styles.optionsRow}>
+                  <div className={styles.logoUpload}>
+                    <span className={styles.layoutLabel}>Capa:</span>
+                    <input
+                      ref={logoInputRef}
+                      type="file"
+                      accept="image/*"
+                      onChange={handleLogoUpload}
+                      className={styles.hiddenInput}
+                    />
                     <button
-                      className={`${styles.switch} ${includeChords ? styles.switchOn : ''}`}
+                      className={`${styles.layoutBtn} ${customLogo ? styles.layoutBtnActive : ''}`}
+                      onClick={() => logoInputRef.current?.click()}
+                    >
+                      <FaImage size={11} aria-hidden="true" />
+                      {customLogo ? 'Trocar imagem' : 'Trocar o logótipo'}
+                    </button>
+                    {customLogo && (
+                      <>
+                        <img src={customLogo} alt="Imagem escolhida para a capa" className={styles.logoPreview} />
+                        <button
+                          className={styles.removeLogoBtn}
+                          onClick={removeLogo}
+                          aria-label="Voltar ao logótipo do Agrupamento"
+                        >
+                          <FaTimes size={10} aria-hidden="true" />
+                        </button>
+                      </>
+                    )}
+                  </div>
+                  {logoError && <p className={styles.logoError} role="alert">{logoError}</p>}
+                  {logoSaveFailed && (
+                    <p className={styles.logoError} role="status">
+                      A alteração à imagem da capa só fica guardada até saíres desta página. Descarrega o PDF antes de sair.
+                    </p>
+                  )}
+                  <div className={styles.switchGroup}>
+                    <button
+                      className={styles.chordToggle}
                       onClick={() => setIncludeChords((v) => !v)}
                       role="switch"
                       aria-checked={includeChords}
                       aria-label="Incluir acordes"
                     >
-                      <span className={styles.switchThumb} />
+                      Acordes
+                      <span className={styles.switchTrack} aria-hidden="true">
+                        <span className={styles.switchThumb} />
+                      </span>
                     </button>
+                    {/* A choice between two namings, not an on/off: two buttons, like the formats */}
+                    {includeChords && (
+                      <div className={styles.switchRow} role="group" aria-label="Nomes dos acordes">
+                        <button
+                          className={`${styles.layoutBtn} ${!solfege ? styles.layoutBtnActive : ''}`}
+                          onClick={() => setSolfege(() => false)}
+                          aria-pressed={!solfege}
+                        >
+                          C D E
+                        </button>
+                        <button
+                          className={`${styles.layoutBtn} ${solfege ? styles.layoutBtnActive : ''}`}
+                          onClick={() => setSolfege(() => true)}
+                          aria-pressed={solfege}
+                        >
+                          Dó Ré Mi
+                        </button>
+                      </div>
+                    )}
                   </div>
-                  {/* A choice between two namings, not an on/off: two buttons, like the formats */}
-                  {includeChords && (
-                    <div className={styles.switchRow} role="group" aria-label="Nomes dos acordes">
-                      <button
-                        className={`${styles.layoutBtn} ${!solfege ? styles.layoutBtnActive : ''}`}
-                        onClick={() => setSolfege(() => false)}
-                        aria-pressed={!solfege}
-                      >
-                        C D E
-                      </button>
-                      <button
-                        className={`${styles.layoutBtn} ${solfege ? styles.layoutBtnActive : ''}`}
-                        onClick={() => setSolfege(() => true)}
-                        aria-pressed={solfege}
-                      >
-                        Dó Ré Mi
-                      </button>
-                    </div>
-                  )}
                 </div>
               </div>
-            </div>
-
-            <div className={styles.selectedHeader}>
-              <h3 className={styles.colTitle}>
-                No teu cancioneiro ({selected.length})
-              </h3>
-              {selected.length > 0 && (
-                <button className={styles.clearBtn} onClick={clearAll}>
-                  Retirar todas
-                </button>
-              )}
-            </div>
-
-            {selected.length === 0 && cleared?.length > 0 ? (
-              <p className={styles.emptyMsg} role="status">
-                {cleared.length === 1 ? 'Retiraste 1 canção.' : `Retiraste ${cleared.length} canções.`}{' '}
-                <button ref={undoRef} className={styles.undoBtn} onClick={undoClear}>Repor</button>
-              </p>
-            ) : selected.length === 0 ? (
-              <p className={styles.emptyMsg}>
-                Escolhe canções na lista, ou adiciona-as enquanto percorres o cancioneiro com o botão «+». Ficam guardadas aqui mesmo que feches esta janela.
-              </p>
-            ) : (
-              <div className={styles.selectedList}>
-                {selected.map((song, idx) => (
-                  <div
-                    key={song.slug}
-                    ref={setItemRef(song.slug)}
-                    className={styles.selectedItem}
-                    draggable
-                    onDragStart={(e) => handleDragStart(e, song)}
-                    onDragEnter={() => handleDragEnter(song.slug)}
-                    onDragEnd={handleDragEnd}
-                    onDragOver={(e) => e.preventDefault()}
-                  >
-                    <FaGripVertical size={12} className={styles.grip} aria-hidden="true" />
-                    <span className={styles.selectedNum}>{idx + 1}.</span>
-                    <span className={styles.selectedName}>{song.title}</span>
-                    {/* aria-disabled, not disabled: a disabled button would drop focus as its song reaches the end */}
-                    <button
-                      className={styles.removeBtn}
-                      onClick={() => moveSong(idx, -1)}
-                      aria-disabled={idx === 0 || undefined}
-                      aria-label={`Subir «${song.title}»`}
-                    >
-                      <FaChevronUp size={10} aria-hidden="true" />
-                    </button>
-                    <button
-                      className={styles.removeBtn}
-                      onClick={() => moveSong(idx, 1)}
-                      aria-disabled={idx === selected.length - 1 || undefined}
-                      aria-label={`Descer «${song.title}»`}
-                    >
-                      <FaChevronDown size={10} aria-hidden="true" />
-                    </button>
-                    <button
-                      className={styles.removeBtn}
-                      onClick={() => toggleSong(song)}
-                      aria-label={`Remover «${song.title}»`}
-                    >
-                      <FaTimes size={10} aria-hidden="true" />
-                    </button>
-                  </div>
-                ))}
-              </div>
-            )}
-
-            <p className={styles.srOnly} aria-live="polite">{announcement}</p>
+            </details>
 
             {done && (
-              <div className={styles.done} role="status" ref={doneRef}>
+              <div className={styles.done} role="status" ref={resultRef}>
                 <FaCheck size={14} className={styles.doneIcon} aria-hidden="true" />
                 <div>
-                  <p className={styles.doneTitle}>«{title.trim() || 'Cancioneiro'}» está pronto</p>
+                  <p className={styles.doneTitle}>«{coverTitle}» está pronto</p>
                   <p className={styles.doneMeta}>
                     {selected.length} {selected.length === 1 ? 'canção' : 'canções'} · {FORMAT_DONE[layout].name}
                     {includeChords ? ` · acordes em ${solfege ? 'Dó Ré Mi' : 'C D E'}` : ' · só letras'}
                   </p>
-                  <p className={styles.doneTip}>{FORMAT_DONE[layout].tip}</p>
+                  <p className={styles.doneTip}>
+                    {FORMAT_DONE[layout].printerSetting && (
+                      <strong className={styles.printerSetting}>{FORMAT_DONE[layout].printerSetting}</strong>
+                    )}
+                    {FORMAT_DONE[layout].tip}
+                  </p>
                 </div>
               </div>
             )}
 
-            {generateError && (
-              <p className={styles.generateError} role="alert">{generateError}</p>
+            {currentResult?.status === 'error' && (
+              <p className={styles.generateError} role="alert" ref={resultRef}>{currentResult.message}</p>
             )}
-
-            <button
-              className={styles.generateBtn}
-              disabled={selected.length === 0 || generating}
-              onClick={handleGenerate}
-            >
-              <FaDownload size={14} aria-hidden="true" />
-              {generating ? 'A preparar o PDF...' : done ? 'Descarregar outra vez' : 'Descarregar PDF'}
-            </button>
           </div>
+        </div>
+
+        {draftSaveFailed && (
+          <div className={styles.draftWarning}>
+            <p id="draft-save-warning" role="alert">Não foi possível guardar o rascunho. Se fechares ou recarregares a página, perdes as últimas alterações.</p>
+            <button className={styles.undoBtn} onClick={retrySave}>Tentar guardar</button>
+          </div>
+        )}
+        <div className={styles.downloadBar}>
+          <span role="status">
+            {selected.length} {selected.length === 1 ? 'canção escolhida' : 'canções escolhidas'}
+          </span>
+          <button
+            ref={downloadRef}
+            className={styles.generateBtn}
+            disabled={!selected.length}
+            aria-disabled={generating || readingLogo || undefined}
+            aria-describedby={draftSaveFailed ? 'draft-save-warning' : undefined}
+            onClick={handleGenerate}
+          >
+            <FaDownload size={14} aria-hidden="true" />
+            {readingLogo ? 'A preparar a imagem…' : generating ? 'A preparar o PDF…' : done ? 'Descarregar outra vez' : 'Descarregar PDF'}
+          </button>
         </div>
       </div>
     </div>
