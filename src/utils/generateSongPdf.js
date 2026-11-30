@@ -1,3 +1,4 @@
+import { parseStanza } from './parseStanza';
 import { jsPDF } from 'jspdf';
 import { transposeChord } from '../config/chords';
 import { registerNunito } from './pdfFonts';
@@ -143,8 +144,7 @@ export async function generateSongPdf(song, semitones = 0, showChords = true) {
   const stanzas = song.lyricsWithChords.split('\n\n');
 
   stanzas.forEach((rawStanza) => {
-    const isChorus = rawStanza.startsWith('{R}');
-    const stanza = isChorus ? rawStanza.slice(3) : rawStanza;
+    const { stanza, highlighted } = parseStanza(rawStanza);
 
     // Check for marker lines: {Intro: G Dm C Am}, {Bridge: ...}
     const markerMatch = stanza.match(/^\{(\w+):\s*(.+)\}$/);
@@ -233,7 +233,7 @@ export async function generateSongPdf(song, semitones = 0, showChords = true) {
       // Draw lyrics line
       doc.setFont('Nunito', 'bold');
       doc.setFontSize(lyricsFontSize);
-      doc.setTextColor(...(isChorus ? GREEN_DARK : BLACK));
+      doc.setTextColor(...(highlighted ? GREEN_DARK : BLACK));
 
       const plainText = line.replace(/\[([A-G][#b]?[a-z0-9]*(?:\/[A-G][#b]?)?)\]/g, '');
       doc.text(plainText, x, y);

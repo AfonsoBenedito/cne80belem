@@ -14,6 +14,7 @@ import naoAdores from './songs/nao-adores';
 import entrega from './songs/entrega';
 import luzTernaESuave from './songs/luz-terna-e-suave';
 import oracaoDeSaoPedro from './songs/oracao-de-sao-pedro';
+import vedeSenhor from './songs/vede-senhor';
 import mauElemento from './songs/mau-elemento';
 import cordeiroDeDeus from './songs/cordeiro-de-deus';
 import senhorTemPiedadeDeNos from './songs/senhor-tem-piedade-de-nos';
@@ -59,6 +60,7 @@ export const cancoes = [
   entrega,
   luzTernaESuave,
   oracaoDeSaoPedro,
+  vedeSenhor,
   mauElemento,
   cordeiroDeDeus,
   senhorTemPiedadeDeNos,

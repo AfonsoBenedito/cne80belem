@@ -116,8 +116,8 @@ describe.each(cancoes)('Song: $title', (song) => {
     const lines = song.lyricsWithChords.split('\n');
     for (const line of lines) {
       const trimmed = line.trim();
-      // Lines starting with { that aren't {R} should be instrumental markers
-      if (trimmed.startsWith('{') && !trimmed.startsWith('{R}')) {
+      // Chorus and highlight prefixes can appear before lyrics.
+      if (trimmed.startsWith('{') && !/^\{[RH]\}/.test(trimmed)) {
         expect(trimmed).toMatch(INSTRUMENTAL_REGEX);
       }
     }
