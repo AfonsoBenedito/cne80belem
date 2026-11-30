@@ -87,7 +87,7 @@ export default function CancaoDetail() {
   useSEO(song ? {
     rawTitle: `${song.title} - Letra e Acordes | Cancioneiro CNE Escuteiros`,
     description: `Letra e acordes de guitarra de "${song.title}"${song.author ? ` - ${song.author}` : ''}.${tagContext} Cancioneiro escuteiro CNE.`,
-    keywords: `${song.title}, letra e acordes${song.author ? `, ${song.author}` : ''}, cancioneiro escuteiros, cancioneiro CNE, músicas missa escuteiros${song.tags?.length ? `, ${song.tags.join(', ')}` : ''}`,
+    keywords: `${song.title}, letra e acordes${song.author ? `, ${song.author}` : ''}, cancioneiro escuteiros, cancioneiro CNE${song.tags?.length ? `, ${song.tags.join(', ')}` : ''}`,
   } : {});
 
   useEffect(() => { setSourceOverride(null); }, [slug]);
@@ -138,9 +138,8 @@ export default function CancaoDetail() {
     name: song.title,
     inLanguage: 'pt-PT',
     url: `https://afonsobenedito.github.io/cne80belem/recursos/cancioneiro/${song.slug}`,
-    genre: ['Escutismo', 'Música Religiosa', 'Música de Acampamento'],
     ...(song.tags?.length && { keywords: song.tags.join(', ') }),
-    ...(song.author && { composer: { '@type': 'Person', name: song.author } }),
+    ...(song.author && { creditText: song.author }),
   };
 
   const breadcrumbLd = {

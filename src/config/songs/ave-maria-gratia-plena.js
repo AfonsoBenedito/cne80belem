@@ -1,10 +1,10 @@
 export default {
   slug: 'ave-maria-gratia-plena',
   title: 'Ave Maria Gratia Plena',
-  author: '',
+  author: 'Maria Parkinson (original) e SDPJ Lisboa (adaptação portuguesa)',
   youtubeId: 'S1uWZd_Uzv0',
   key: 'G',
-  tags: ['oração', 'missa'],
+  tags: ['oração', 'louvor', 'mariana', 'missa', 'acampamento', 'entrada', 'ofertório', 'ação de graças'],
   lyricsWithChords: `[G]Eis-me a[D]qui, Ma[C]ri-a[G],
 [C]eis-me a[D]qui em [C]cora[D]ção.
 A[C]ceita este [D]dia, [Em]é para [G]Ti

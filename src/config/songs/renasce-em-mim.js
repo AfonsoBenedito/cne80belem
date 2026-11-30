@@ -1,10 +1,10 @@
 export default {
   slug: 'renasce-em-mim',
   title: 'Renasce em Mim',
-  author: 'Escuteiros',
+  author: '',
   youtubeId: 'TNsrGKxIdvk',
   key: 'G',
-  tags: ['oração'],
+  tags: ['oração', 'missa', 'entrada', 'ofertório', 'ação de graças'],
   lyricsWithChords: `Se um [C]dia fi[G]casse sem [D]ti
 Olh[C]aria as es[G]trelas do [D]céu
 P'ra lem[C]brar que vi[G]veste por [D]mim

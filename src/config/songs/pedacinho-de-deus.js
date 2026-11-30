@@ -1,10 +1,10 @@
 export default {
   slug: 'pedacinho-de-deus',
   title: 'Pedacinho de Deus',
-  author: 'Escuteiros',
+  author: 'Alexandre Reis e Pe. José Nuno',
   youtubeId: 'WJmQcI03SlA',
   key: 'C',
-  tags: ['oração'],
+  tags: ['oração', 'animação', 'missa', 'acampamento', 'promessa', 'comunhão'],
   lyricsWithChords: `[C]Se sentes dentro de [Em]ti
 A von[Dm]tade de a[G]mar,
 Em [C]gestos que criem [Em]fontes,

@@ -1,10 +1,10 @@
 export default {
   slug: 'promessa',
   title: 'Promessa (Minha Promessa Atende)',
-  author: '',
+  author: 'Jacques Sevin (letra original), Gustave Daumas (melodia)',
   youtubeId: 'CITMNsLDFUU',
   key: 'C',
-  tags: ['oração', 'promessa'],
+  tags: ['oração', 'missa', 'promessa'],
   lyricsWithChords: `[C]Minha promessa atende, [Am]meu Deus, De[G]us meu
 E [C]sobre mim estende [G]o m[G7]anto [C]Teu
 

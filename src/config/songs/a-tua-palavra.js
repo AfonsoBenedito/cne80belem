@@ -1,10 +1,10 @@
 export default {
   slug: 'a-tua-palavra',
   title: 'A Tua Palavra',
-  author: '',
+  author: 'Vince Clarke (música) e Schoenstatt (letra)',
   youtubeId: 'DfFHbhxry2w',
   key: 'D',
-  tags: ['oração', 'missa', 'comunhão'],
+  tags: ['oração', 'louvor', 'missa', 'aleluia'],
   lyricsWithChords: `[D]A tua pala[F#m]vra, Se[Bm]nhor,
 é para nós [G]testemunho, é [A]amor.
 

@@ -1,7 +1,7 @@
 export default {
   slug: 'vede-senhor',
   title: 'Vede Senhor',
-  author: 'Escuteiros',
+  author: 'Ana Pinto Leite (letra portuguesa), Mick Jagger, Keith Richards e Andrew Loog Oldham (original)',
   youtubeId: '7qIkwe2NXP8',
   tiktokUrl: 'https://www.tiktok.com/@heytmusica/video/7506568494255852833',
   key: 'D',

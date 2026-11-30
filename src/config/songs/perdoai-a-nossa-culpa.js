@@ -1,7 +1,7 @@
 export default {
   slug: 'perdoai-a-nossa-culpa',
   title: 'Perdoai a Nossa Culpa',
-  author: '',
+  author: 'José Acácio Santana',
   youtubeId: 'AMSh305Xacw',
   key: 'D',
   tags: ['oração', 'missa', 'perdão'],

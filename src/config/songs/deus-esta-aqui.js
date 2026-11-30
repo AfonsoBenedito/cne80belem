@@ -1,10 +1,10 @@
 export default {
   slug: 'deus-esta-aqui',
   title: 'Deus Está Aqui',
-  author: 'Escuteiros',
+  author: 'Javier Gacías',
   youtubeId: 'qvfwwe2Bl1o',
   key: 'D',
-  tags: ['oração', 'missa'],
+  tags: ['oração', 'louvor', 'missa', 'encontro', 'entrada', 'ação de graças', 'final'],
   lyricsWithChords: `{Intro: D A D D7 G A D D7 G A F#m Bm G A D}
 
 {R}[D]Deus [A]está [D]aqui [D7]

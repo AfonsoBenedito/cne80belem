@@ -1,10 +1,10 @@
 export default {
   slug: 'se-cres-em-deus',
   title: 'Se crês em Deus',
-  author: '',
+  author: 'José Fernandes',
   youtubeId: '4-btXyf5pxI',
   key: 'C',
-  tags: ['missa', 'final'],
+  tags: ['missa', 'entrada', 'ofertório', 'ação de graças', 'final'],
   // Fonte dos acordes: https://lisboa.verbumdei.org/cancioneiro/cantarei-se-cres-em-deus/
   lyricsWithChords: `{Intro: C Dm Em F}
 

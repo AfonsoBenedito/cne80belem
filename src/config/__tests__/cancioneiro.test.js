@@ -1,12 +1,14 @@
 import { describe, it, expect } from 'vitest';
 import { cancoes } from '../cancioneiro';
-import { chordDb, lookupChord } from '../chords';
+import { lookupChord } from '../chords';
+import { allTags, massMoments } from '../tags';
 
 const VALID_ROOTS = ['C', 'C#', 'Db', 'D', 'D#', 'Eb', 'E', 'F', 'F#', 'Gb', 'G', 'G#', 'Ab', 'A', 'A#', 'Bb', 'B'];
 const VALID_KEYS = [...VALID_ROOTS, ...VALID_ROOTS.map(r => r + 'm')];
 const CHORD_REGEX = /\[([A-G][#b]?[a-z0-9]*(?:\/[A-G][#b]?)?)\]/g;
 const INSTRUMENTAL_REGEX = /^\{(Intro|Bridge|Final|Outro):\s*.+\}$/;
 const KEBAB_CASE_REGEX = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+const knownTags = new Set(allTags.map(({ value }) => value));
 
 function extractChords(lyrics) {
   const chords = new Set();
@@ -133,11 +135,14 @@ describe.each(cancoes)('Song: $title', (song) => {
   }
 
   if (song.tags !== undefined) {
-    it('has tags as an array of non-empty strings', () => {
+    it('uses distinct catalogue tags and includes Missa for any Mass moment', () => {
       expect(Array.isArray(song.tags)).toBe(true);
+      expect(new Set(song.tags).size).toBe(song.tags.length);
       for (const tag of song.tags) {
-        expect(typeof tag).toBe('string');
-        expect(tag.length).toBeGreaterThan(0);
+        expect(knownTags.has(tag)).toBe(true);
+      }
+      if (massMoments.some(({ value }) => song.tags.includes(value))) {
+        expect(song.tags).toContain('missa');
       }
     });
   }

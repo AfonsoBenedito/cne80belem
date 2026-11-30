@@ -1,7 +1,7 @@
 export default {
   slug: 'cordeiro-de-deus',
   title: 'Cordeiro de Deus',
-  author: '',
+  author: 'Pe. Alfredo Juvandes (música)',
   youtubeId: 'n2FVCzxm_Hk',
   key: 'G',
   tags: ['oração', 'missa', 'cordeiro'],

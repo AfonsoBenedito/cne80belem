@@ -1,10 +1,10 @@
 export default {
   slug: 'irei-ficar',
   title: 'Irei Ficar',
-  author: '',
+  author: 'Grupo das Terças (música)',
   youtubeId: 'eSs9RX1yAJ0',
   key: 'A',
-  tags: ['animação', 'acampamento', 'encontro'],
+  tags: ['animação', 'missa', 'encontro', 'caminheiros', 'final'],
   lyricsWithChords: `{Intro: D A G (x2)}
 
 [D]Viver por [A]Ti é uma ra[G]zão

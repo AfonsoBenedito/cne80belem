@@ -4,7 +4,7 @@ export default {
   author: '',
   youtubeId: 'NJLs08ZZ4PI',
   key: 'C',
-  tags: ['missa', 'aleluia'],
+  tags: ['louvor', 'missa', 'aleluia'],
   lyricsWithChords: `{R}[C]Aleluia, Alelui      [F]a,   [C]
 [F]Aleluia, [Em]Alelu[Am]......[G]ia
 [C]Aleluia, Ale[F]lu[C]ia,

@@ -1,9 +1,10 @@
 export default {
   slug: 'grao-de-trigo',
   title: 'Grão de Trigo',
+  author: 'Kairoi',
   tiktokUrl: 'https://www.tiktok.com/@heytmusica/video/7471006889283800342',
   key: 'C',
-  tags: ['oração', 'missa'],
+  tags: ['oração', 'missa', 'entrada', 'ofertório', 'comunhão', 'ação de graças'],
   lyricsWithChords: `{R}Se o gr[C]ão de tr[Em]igo n[F]ão morrer na t[Am]erra
 É imposs[F]ível que n[G]asça fr[C]uto[G].
 Aqu[C]ele que d[Em]á a s[F]ua vida aos [Am]outros

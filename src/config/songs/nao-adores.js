@@ -1,10 +1,10 @@
 export default {
   slug: 'nao-adores',
   title: 'Não Adores',
-  author: '',
+  author: 'Luis Alfredo Díaz Britos',
   youtubeId: '2R6mUGh6mRg',
   key: 'C',
-  tags: ['louvor'],
+  tags: ['oração', 'louvor', 'missa', 'encontro', 'ação de graças'],
   // Fonte da letra e dos acordes: https://www.vitaminac.pt/nao-adores-nunca-niguem-mais/
   lyricsWithChords: `{Intro: C F C}
 

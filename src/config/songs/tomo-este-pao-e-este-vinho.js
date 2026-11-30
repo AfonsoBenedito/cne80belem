@@ -1,7 +1,7 @@
 export default {
   slug: 'tomo-este-pao-e-este-vinho',
   title: 'Tomo Este Pão e Este Vinho',
-  author: '',
+  author: 'Domingos e Nelson Braga',
   youtubeId: '44YlBU-UMNY',
   key: 'D',
   capo: 1,

@@ -4,7 +4,7 @@ export default {
   author: 'Maresia',
   youtubeId: 'y4IPXUZvTSM',
   key: 'E',
-  tags: ['oração'],
+  tags: ['oração', 'animação', 'missa', 'encontro', 'ação de graças'],
   lyricsWithChords: `{Intro: E A (x2)}
 
 Uma n[E]oite tive um sonho

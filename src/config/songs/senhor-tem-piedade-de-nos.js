@@ -1,7 +1,7 @@
 export default {
   slug: 'senhor-tem-piedade-de-nos',
   title: 'Senhor, Tem Piedade de Nós',
-  author: '',
+  author: 'José Luís Coelho',
   youtubeId: 'yIlf9Kyn6cE',
   key: 'C',
   tags: ['oração', 'missa', 'perdão'],

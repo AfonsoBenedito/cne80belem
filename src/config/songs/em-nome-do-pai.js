@@ -1,10 +1,10 @@
 export default {
   slug: 'em-nome-do-pai',
   title: 'Em Nome do Pai',
-  author: '',
+  author: 'Paulo Roberto',
   youtubeId: 'aGcfWBbas8U',
   key: 'G',
-  tags: ['louvor', 'missa', 'entrada'],
+  tags: ['oração', 'louvor', 'missa', 'entrada'],
   lyricsWithChords: `{R}Em nome do [G]Pai, em nome do [C]Filho,
 em nome do Esp[G]írito Santo, [D]estamos aqu[G]i,
 

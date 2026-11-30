@@ -1,10 +1,10 @@
 export default {
   slug: 'e-o-meu-corpo',
   title: 'É o meu Corpo',
-  author: 'Escuteiros',
+  author: 'Maurice Debaisieux (original)',
   youtubeId: 'zr-HWmevkEk',
   key: 'D',
-  tags: ['missa', 'comunhão'],
+  tags: ['oração', 'missa', 'comunhão'],
   lyricsWithChords: `{Intro: D G D | D Em A A7 | D D7 G D | Bm A D}
 
 [D]Como o Senhor nos amou, jamais al[G]guém pode a[D]mar 

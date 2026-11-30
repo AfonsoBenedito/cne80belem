@@ -1,11 +1,11 @@
 export default {
   slug: 'voa-em-altitude',
   title: 'Voa Em Altitude',
-  author: 'Escuteiros',
+  author: 'Irmã Maria Amélia Costa',
   tiktokUrl: 'https://www.tiktok.com/@heytmusica/video/7467252821092568342',
   youtubeId: 'qJN1heoU4ns',
   key: 'A',
-  tags: ['animação'],
+  tags: ['missa', 'encontro', 'entrada', 'ação de graças', 'final'],
   lyricsWithChords: `[A]Não fiques na praia com o barco amarrado, e medo do mar
 Tudo aqui é mira[D]gem, mas na outra
 [E]Margem alguém a es[A]perar

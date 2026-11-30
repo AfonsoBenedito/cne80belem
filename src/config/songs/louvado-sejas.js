@@ -1,10 +1,10 @@
 export default {
   slug: 'louvado-sejas',
   title: 'Louvado Sejas',
-  author: '',
+  author: 'Melodia tradicional italiana',
   youtubeId: '3qZCa_ilues',
   key: 'G',
-  tags: ['louvor', 'missa', 'final'],
+  tags: ['louvor', 'missa', 'encontro', 'entrada', 'ação de graças', 'final'],
   lyricsWithChords: `{R}[G]Louvado sejas, ó meu Senhor,
 [Em]Louvado sejas, ó meu Senhor,
 [C]Louvado sejas, ó meu Senhor,
