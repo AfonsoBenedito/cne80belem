@@ -36,6 +36,7 @@ import deusEstaAqui from './songs/deus-esta-aqui';
 import aleluia2 from './songs/aleluia-2';
 import tomoEstePaoEEsteVinho from './songs/tomo-este-pao-e-este-vinho';
 import aveMariaGratiaPlena from './songs/ave-maria-gratia-plena';
+import eImpossivel from './songs/e-impossivel';
 
 export const cancoes = [
   soproLeve,
@@ -76,4 +77,5 @@ export const cancoes = [
   aleluia2,
   tomoEstePaoEEsteVinho,
   aveMariaGratiaPlena,
+  eImpossivel,
 ];
