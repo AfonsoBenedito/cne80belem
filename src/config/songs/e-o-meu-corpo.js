@@ -3,20 +3,22 @@ export default {
   title: 'É o meu Corpo',
   author: 'Escuteiros',
   youtubeId: 'zr-HWmevkEk',
-  key: 'C',
+  key: 'D',
   tags: ['missa', 'comunhão'],
-  lyricsWithChords: `[C]Como o Senhor nos amou, jamais al[F]guém pode amar [C]
-pelo caminho da justiça nos ensina a [G]caminhar. [G7]
-Quando esta[C]mos reunidos e partilhamos [F]Seu [C]pão,
-Ele nos dá o Seu amor [G]e a Sua paz. [C]
+  lyricsWithChords: `{Intro: D G D | D Em A A7 | D D7 G D | F A D}
 
-{R}[C]É o Meu Corpo: Tomai [F]e comei! [C]
-É o Meu sangue: Tomai e [G]bebei!
-[C]Porque Eu sou a Vida, porque [F]Eu sou o A[C]mor.
-Ó Senhor faz-nos viver [G]no Teu amor! [C]
+[D]Como o Senhor nos amou, jamais al[G]guém pode amar [D]
+[D]pelo caminho da justiça [Em]nos ensina a [A]caminhar. [A7]
+Quando esta[D]mos reunidos e [D7]partilhamos [G]Seu [D]pão,
+[F]Ele nos dá o Seu amor [A]e a Sua [D]paz.
 
-[C]Como o Senhor nos amou, jamais alguém [F]pode amar [C]
-em tudo o que nos legou, manifestou [G]Seu amor.
-“Quem comer a [C]minha carne e o meu [F]sangue be[C]ber,
-permanecerá em Mim e [G]eu nele”. [C]`,
+{R}[D]É o Meu Corpo: Tomai [G]e comei! [D]
+[D]É o Meu sangue: [Em]Tomai e [A]bebei! [A7]
+[D]Porque Eu sou a Vida, [D7]porque [G]Eu sou o A[D]mor.
+[F]Ó Senhor faz-nos viver [A]no Teu a[D]mor!
+
+[D]Como o Senhor nos amou, jamais alguém [G]pode amar [D]
+[D]em tudo o que nos legou, [Em]manifestou [A]Seu amor. [A7]
+“Quem comer a [D]minha carne [D7]e o meu [G]sangue be[D]ber,
+[F]permanecerá em Mim e [A]eu [D]nele”.`,
 };
