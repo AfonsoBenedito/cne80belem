@@ -5,7 +5,9 @@ export default {
   youtubeId: 'whrE1APNLQE',
   key: 'A',
   tags: ['missa', 'final'],
-  lyricsWithChords: `[A]Olho em [F#m]tudo
+  lyricsWithChords: `{Intro: A F#m A}
+
+[A]Olho em [F#m]tudo
 e [Bm]sempre encontro a [A]Ti.
 [A]Estás no [F#m]céu
 na [Bm]terra aonde [A]for
