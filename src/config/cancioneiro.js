@@ -1,5 +1,6 @@
 import soproLeve from './songs/sopro-leve';
 import saoFranciscoDeAssis from './songs/sao-francisco-de-assis';
+import louvadoSejas from './songs/louvado-sejas';
 import paiMelhorAmigo from './songs/pai-melhor-amigo';
 import darMais from './songs/dar-mais';
 import impeleATuaPropriaCanoa from './songs/impele-a-tua-propria-canoa';
@@ -42,6 +43,7 @@ import eImpossivel from './songs/e-impossivel';
 export const cancoes = [
   soproLeve,
   saoFranciscoDeAssis,
+  louvadoSejas,
   paiMelhorAmigo,
   darMais,
   impeleATuaPropriaCanoa,
