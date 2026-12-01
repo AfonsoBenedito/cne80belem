@@ -10,7 +10,7 @@ import { matchesTags, facetCount, isKnownTag } from '../../utils/songFilters';
 import SongbookBuilder from '../../components/SongbookBuilder/SongbookBuilder';
 import { useModalDialog } from '../../utils/useModalDialog';
 import { useFlipList } from '../../utils/useFlipList';
-import { useSongbookDraft, toggleSong as toggleDraftSong } from '../../utils/songbookSelection';
+import { useSongbookDraft, draftSongCount, toggleSong as toggleDraftSong } from '../../utils/songbookSelection';
 import styles from './Cancioneiro.module.css';
 import dialog from '../../styles/dialog.module.css';
 
@@ -82,9 +82,13 @@ export default function Cancioneiro() {
     setSearchParams(next, { replace: true });
   }
   const [showBuilder, setShowBuilder] = useState(() => searchParams.get('montar') === '1');
+  const builderTrigger = useRef(null);
   // null = closed; a string = open, with that title filled in (from an empty search)
   const [suggestTitle, setSuggestTitle] = useState(null);
-  const { slugs: draftSlugs } = useSongbookDraft();
+  const draft = useSongbookDraft();
+  const draftSlugs = draft.slugs;
+  const builderCount = draftSongCount(draft);
+  const freeBook = draft.mode === 'missa' ? 'cancioneiro livre' : 'teu cancioneiro';
   const [draftMessage, setDraftMessage] = useState('');
 
   // Adding from the list fills the same songbook the builder opens with
@@ -95,7 +99,7 @@ export default function Cancioneiro() {
     toggleDraftSong(song.slug);
     setJustToggled(song.slug);
     const n = draftSlugs.length + (adding ? 1 : -1);
-    setDraftMessage(`«${song.title}» ${adding ? 'adicionada ao' : 'retirada do'} teu cancioneiro (${n} ${n === 1 ? 'canção' : 'canções'})`);
+    setDraftMessage(`«${song.title}» ${adding ? 'adicionada ao' : 'retirada do'} ${freeBook} (${n} ${n === 1 ? 'canção' : 'canções'})`);
   }
 
   // A new search or filter starts the list from the top again
@@ -287,15 +291,16 @@ export default function Cancioneiro() {
           </select>
           </div>
           <button
+            ref={builderTrigger}
             className={styles.builderBtn}
             onClick={() => setShowBuilder(true)}
           >
             <FaBookOpen size={14} aria-hidden="true" />
             Faz o teu Cancioneiro
-            {draftSlugs.length > 0 && (
+            {builderCount > 0 && (
               <span className={styles.countBadge}>
-                {draftSlugs.length}
-                <span className={styles.srOnly}> {draftSlugs.length === 1 ? 'canção escolhida' : 'canções escolhidas'}</span>
+                {builderCount}
+                <span className={styles.srOnly}> {builderCount === 1 ? 'canção escolhida' : 'canções escolhidas'}</span>
               </span>
             )}
           </button>
@@ -423,8 +428,8 @@ export default function Cancioneiro() {
                     className={`${styles.addBtn} ${inDraft ? styles.addBtnOn : ''} ${justToggled === song.slug ? styles.addBtnPop : ''}`}
                     onClick={() => toggleDraft(song)}
                     // The name says what a tap does; the tick shows the state
-                    aria-label={inDraft ? `Retirar «${song.title}» do teu cancioneiro` : `Adicionar «${song.title}» ao teu cancioneiro`}
-                    title={inDraft ? 'Retirar do teu cancioneiro' : 'Adicionar ao teu cancioneiro'}
+                    aria-label={inDraft ? `Retirar «${song.title}» do ${freeBook}` : `Adicionar «${song.title}» ao ${freeBook}`}
+                    title={inDraft ? `Retirar do ${freeBook}` : `Adicionar ao ${freeBook}`}
                   >
                     {inDraft ? <FaCheck size={13} aria-hidden="true" /> : <FaPlus size={13} aria-hidden="true" />}
                   </button>
@@ -444,7 +449,7 @@ export default function Cancioneiro() {
         </p>
       </div>
 
-      {showBuilder && <SongbookBuilder onClose={() => setShowBuilder(false)} />}
+      {showBuilder && <SongbookBuilder onClose={() => setShowBuilder(false)} triggerRef={builderTrigger} />}
       {suggestTitle !== null && <SuggestModal initialTitle={suggestTitle} onClose={() => setSuggestTitle(null)} />}
     </main>
   );

@@ -6,7 +6,7 @@ import { transposeChord, chordToSolfege } from '../../config/chords';
 import LyricsWithChords from '../../components/LyricsWithChords/LyricsWithChords';
 const loadPdfGenerator = () => import('../../utils/generateSongPdf');
 import { useSEO } from '../../utils/useSEO';
-import { useSongbookDraft, toggleSong as toggleDraftSong } from '../../utils/songbookSelection';
+import { useSongbookDraft, draftSongCount, toggleSong as toggleDraftSong } from '../../utils/songbookSelection';
 import { useModalDialog } from '../../utils/useModalDialog';
 import { tagCategories } from '../../config/tags';
 import JsonLd from '../../components/JsonLd';
@@ -76,7 +76,10 @@ export default function CancaoDetail() {
   }
   // A ref, not the state: taps in the same frame would all still read pdfBusy as false
   const pdfRunning = useRef(false);
-  const { slugs: draftSlugs } = useSongbookDraft();
+  const draft = useSongbookDraft();
+  const draftSlugs = draft.slugs;
+  const builderCount = draftSongCount(draft);
+  const freeBook = draft.mode === 'missa' ? 'cancioneiro livre' : 'teu cancioneiro';
 
   const tagContext = song?.tags?.length
     ? ` Indicado para: ${song.tags.join(', ')}.`
@@ -104,7 +107,7 @@ export default function CancaoDetail() {
     const adding = !draftSlugs.includes(song.slug);
     toggleDraftSong(song.slug);
     const n = draftSlugs.length + (adding ? 1 : -1);
-    setDraftMessage(`«${song.title}» ${adding ? 'adicionada ao' : 'retirada do'} teu cancioneiro (${n} ${n === 1 ? 'canção' : 'canções'})`);
+    setDraftMessage(`«${song.title}» ${adding ? 'adicionada ao' : 'retirada do'} ${freeBook} (${n} ${n === 1 ? 'canção' : 'canções'})`);
   }
 
   async function downloadPdf() {
@@ -305,11 +308,11 @@ export default function CancaoDetail() {
             aria-pressed={draftSlugs.includes(song.slug)}
           >
             {draftSlugs.includes(song.slug) ? <FaCheck size={12} aria-hidden="true" /> : <FaBookOpen size={12} aria-hidden="true" />}
-            {draftSlugs.includes(song.slug) ? 'No teu cancioneiro' : 'Adicionar ao teu cancioneiro'}
+            {draftSlugs.includes(song.slug) ? `No ${freeBook}` : `Adicionar ao ${freeBook}`}
           </button>
           {/* Always there (so adding a song never inserts a line above the lyrics) */}
           <Link to="/recursos/cancioneiro?montar=1" className={styles.draftLink}>
-            {draftSlugs.length > 0 ? `Abrir o teu cancioneiro (${draftSlugs.length})` : 'Faz o teu Cancioneiro'}
+            {builderCount > 0 ? `Abrir o teu cancioneiro (${builderCount})` : 'Faz o teu Cancioneiro'}
           </Link>
 
         </div>
