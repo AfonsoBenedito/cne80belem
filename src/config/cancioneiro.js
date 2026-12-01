@@ -10,6 +10,7 @@ import promessa from './songs/promessa';
 import oracaoDeSantoInacio from './songs/oracao-de-santo-inacio';
 import santoSantoEOSenhor from './songs/santo-santo-e-o-senhor';
 import nadaNosSeparara from './songs/nada-nos-separara';
+import naoAdores from './songs/nao-adores';
 import entrega from './songs/entrega';
 import luzTernaESuave from './songs/luz-terna-e-suave';
 import oracaoDeSaoPedro from './songs/oracao-de-sao-pedro';
@@ -53,6 +54,7 @@ export const cancoes = [
   oracaoDeSantoInacio,
   santoSantoEOSenhor,
   nadaNosSeparara,
+  naoAdores,
   entrega,
   luzTernaESuave,
   oracaoDeSaoPedro,
