@@ -22,6 +22,7 @@ import aTuaPalavra from './songs/a-tua-palavra';
 import ireiFicar from './songs/irei-ficar';
 import despertouDeUmSonho from './songs/despertou-de-um-sonho';
 import passoAPasso from './songs/passo-a-passo';
+import seCresEmDeus from './songs/se-cres-em-deus';
 import graoDeTrigo from './songs/grao-de-trigo';
 import ondeDeusTeLevar from './songs/onde-deus-te-levar';
 import oceansWhereFeetMayFail from './songs/oceans-where-feet-may-fail';
@@ -66,6 +67,7 @@ export const cancoes = [
   ireiFicar,
   despertouDeUmSonho,
   passoAPasso,
+  seCresEmDeus,
   graoDeTrigo,
   ondeDeusTeLevar,
   oceansWhereFeetMayFail,
