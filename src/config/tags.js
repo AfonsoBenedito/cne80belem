@@ -1,3 +1,14 @@
+export const massMoments = [
+  { value: 'entrada', label: 'Entrada' },
+  { value: 'perdão', label: 'Perdão' },
+  { value: 'aleluia', label: 'Aleluia' },
+  { value: 'ofertório', label: 'Ofertório' },
+  { value: 'santo', label: 'Santo' },
+  { value: 'cordeiro', label: 'Cordeiro' },
+  { value: 'comunhão', label: 'Comunhão' },
+  { value: 'final', label: 'Final' },
+];
+
 export const tagCategories = [
   {
     key: 'tema',
@@ -31,16 +42,7 @@ export const tagCategories = [
   {
     key: 'momento-missa',
     label: 'Momento da Missa',
-    tags: [
-      { value: 'entrada', label: 'Entrada' },
-      { value: 'perdão', label: 'Perdão' },
-      { value: 'aleluia', label: 'Aleluia' },
-      { value: 'ofertório', label: 'Ofertório' },
-      { value: 'santo', label: 'Santo' },
-      { value: 'comunhão', label: 'Comunhão' },
-      { value: 'cordeiro', label: 'Cordeiro' },
-      { value: 'final', label: 'Final' },
-    ],
+    tags: massMoments,
   },
 ];
 
