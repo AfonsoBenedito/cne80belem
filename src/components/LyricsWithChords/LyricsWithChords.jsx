@@ -1,3 +1,4 @@
+import { parseStanza } from '../../utils/parseStanza';
 import { Fragment, useState, useCallback, useEffect, useLayoutEffect, useRef } from 'react';
 import { transposeChord, chordToSolfege } from '../../config/chords';
 import ChordDiagram from '../ChordDiagram/ChordDiagram';
@@ -211,8 +212,7 @@ export default function LyricsWithChords({
       style={scale !== 1 ? { '--lyrics-scale': scale } : undefined}
     >
       {stanzas.map((rawStanza, si) => {
-        const isChorus = rawStanza.startsWith('{R}');
-        const stanza = isChorus ? rawStanza.slice(3) : rawStanza;
+        const { stanza, highlighted, isChorus } = parseStanza(rawStanza);
 
         // Check for chord-only markers: {Intro: G Dm C Am}, {Bridge: Dm C Am}
         const markerMatch = stanza.match(/^\{(\w+):\s*(.+)\}$/);
@@ -243,7 +243,7 @@ export default function LyricsWithChords({
         }
 
         return (
-        <div key={si} className={`${styles.stanza} ${isChorus ? styles.stanzaChorus : ''}`}>
+        <div key={si} className={`${styles.stanza} ${highlighted ? styles.stanzaHighlighted : ''}`}>
           {isChorus && <p className={styles.chorusLabel}>Refrão</p>}
           {stanza.split('\n').map((line, li) => {
             if (!showChords) {

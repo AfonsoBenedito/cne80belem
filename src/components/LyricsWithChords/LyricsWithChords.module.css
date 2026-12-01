@@ -15,7 +15,7 @@
 
 /* The chorus is named, not coloured: a "Refrão" label and heavier dark text, so the green stays
    the chords' colour and the chorus still reads in print and to screen readers */
-.stanzaChorus .lyricLine {
+.stanzaHighlighted .lyricLine {
   font-weight: 700;
   color: var(--color-gray-900);
 }

@@ -1,3 +1,4 @@
+import { parseStanza } from './parseStanza';
 import { jsPDF } from 'jspdf';
 import { transposeChord, chordToSolfege } from '../config/chords';
 import { registerNunito } from './pdfFonts';
@@ -246,8 +247,7 @@ function renderSongColumns(doc, song, marginLeft, colWidth, colGap, numCols, sta
   const stanzas = song.lyricsWithChords.split('\n\n');
 
   stanzas.forEach((rawStanza) => {
-    const isChorus = rawStanza.startsWith('{R}');
-    const stanza = isChorus ? rawStanza.slice(3) : rawStanza;
+    const { stanza, highlighted } = parseStanza(rawStanza);
 
     // Check for marker lines: {Intro: G Dm C Am}, {Bridge: ...}
     const markerMatch = stanza.match(/^\{(\w+):\s*(.+)\}$/);
@@ -309,7 +309,7 @@ function renderSongColumns(doc, song, marginLeft, colWidth, colGap, numCols, sta
 
       doc.setFont('Nunito', 'bold');
       doc.setFontSize(lyricsFontSize);
-      doc.setTextColor(...(isChorus ? GREEN_DARK : BLACK));
+      doc.setTextColor(...(highlighted ? GREEN_DARK : BLACK));
 
       const plainText = line.replace(/\[([A-G][#b]?[a-z0-9]*(?:\/[A-G][#b]?)?)\]/g, '');
       const wrappedLines = doc.splitTextToSize(plainText, effectiveColWidth);
@@ -471,8 +471,7 @@ function measureBookletStanzaH(doc, rawStanza, contentW, withChords = true, useS
   const clh = 3;
   const stanzaGap = 4;
 
-  const isChorus = rawStanza.startsWith('{R}');
-  const stanza = isChorus ? rawStanza.slice(3) : rawStanza;
+  const { stanza } = parseStanza(rawStanza);
 
   const markerMatch = stanza.match(/^\{(\w+):\s*(.+)\}$/);
   if (markerMatch) return withChords ? clh + stanzaGap + markerExtra(doc, stanza, contentW, 0, fontSize, 5.5, useSolfege) : 0;
@@ -551,8 +550,7 @@ function renderBookletSongPage(doc, song, logoData, ox, oy, pw, ph, pageNum, sta
 
   for (let si = stanzaStart; si < stanzaEnd; si++) {
     const rawStanza = stanzas[si];
-    const isChorus = rawStanza.startsWith('{R}');
-    const stanza = isChorus ? rawStanza.slice(3) : rawStanza;
+    const { stanza, highlighted } = parseStanza(rawStanza);
 
     const markerMatch = stanza.match(/^\{(\w+):\s*(.+)\}$/);
     if (markerMatch) {
@@ -596,7 +594,7 @@ function renderBookletSongPage(doc, song, logoData, ox, oy, pw, ph, pageNum, sta
 
       doc.setFont('Nunito', 'bold');
       doc.setFontSize(fontSize);
-      doc.setTextColor(...(isChorus ? GREEN_DARK : BLACK));
+      doc.setTextColor(...(highlighted ? GREEN_DARK : BLACK));
       const plain = line.replace(/\[([A-G][#b]?[a-z0-9]*(?:\/[A-G][#b]?)?)\]/g, '');
       const wrappedLines = doc.splitTextToSize(plain, contentW);
       wrappedLines.forEach((wl) => {
@@ -647,8 +645,7 @@ function measureSongHeight(doc, song, colWidth, opts, semitones = 0) {
 
   const stanzas = song.lyricsWithChords.split('\n\n');
   stanzas.forEach((rawStanza) => {
-    const isChorus = rawStanza.startsWith('{R}');
-    const stanza = isChorus ? rawStanza.slice(3) : rawStanza;
+    const { stanza } = parseStanza(rawStanza);
 
     const markerMatch = stanza.match(/^\{(\w+):\s*(.+)\}$/);
     if (markerMatch) {
