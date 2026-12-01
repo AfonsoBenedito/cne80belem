@@ -1,10 +1,10 @@
 export default {
   slug: 'luz-terna-e-suave',
   title: 'Luz Terna e Suave',
-  author: '',
+  author: 'John Henry Newman (texto de origem)',
   youtubeId: 'OlvbpnqZKQA',
   key: 'G',
-  tags: ['oração', 'missa', 'comunhão'],
+  tags: ['oração', 'missa', 'comunhão', 'ação de graças'],
   lyricsWithChords: `Que importa, Senh[G]or,
 se é tão longe para mim
 a praia onde tenho de cheg[D]ar,

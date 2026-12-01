@@ -1,10 +1,10 @@
 export default {
   slug: 'dar-mais',
   title: 'Dar Mais',
-  author: '',
+  author: 'John Bucchino (música e letra originais)',
   youtubeId: 'OF2zq0rn1ME',
   key: 'G',
-  tags: ['animação', 'acampamento', 'encontro'],
+  tags: ['animação', 'missa', 'acampamento', 'encontro', 'ofertório', 'ação de graças', 'final'],
   lyricsWithChords: `{Intro: G Dm C Am}
 
 Se a tua [D]voz trouxer mil v[C]ozes para can[G]tar

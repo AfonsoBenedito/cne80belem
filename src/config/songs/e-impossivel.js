@@ -1,10 +1,10 @@
 export default {
   slug: 'e-impossivel',
   title: 'É Impossível',
-  author: '',
+  author: 'Maria Elisa de Andrade Mendes',
   youtubeId: 'whrE1APNLQE',
   key: 'A',
-  tags: ['missa', 'final'],
+  tags: ['oração', 'louvor', 'missa', 'entrada', 'ação de graças', 'final'],
   lyricsWithChords: `{Intro: A F#m A}
 
 [A]Olho em [F#m]tudo

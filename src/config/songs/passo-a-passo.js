@@ -1,10 +1,10 @@
 export default {
   slug: 'passo-a-passo',
   title: 'Passo a Passo',
-  author: 'Escuteiros',
+  author: 'António Brisson',
   youtubeId: 'bh6IPcf122M',
   key: 'D',
-  tags: ['animação', 'acampamento', 'encontro'],
+  tags: ['animação', 'missa', 'encontro', 'entrada', 'final'],
   lyricsWithChords: `{R}[D]Passo a passo, [A]grão a grão
 Comple[Bm]tamos esta constru[G]ção
 Não i[D]maginas o po[A]der

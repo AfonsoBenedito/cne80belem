@@ -1,9 +1,10 @@
 export default {
   slug: 'pai-nosso-galego',
   title: 'Pai Nosso Galego (Junto ao Mar)',
+  author: 'Mari Cruz Giménez Ogando (letra original) · María José Vázquez García (música)',
   youtubeId: 't1qY7WtNN-Y',
   key: 'G',
-  tags: ['oração', 'missa'],
+  tags: ['oração', 'missa', 'ofertório', 'final'],
   lyricsWithChords: `Junto ao m[G]ar eu hoje ouvi,
 Senhor, Tua v[Em]oz que me chamou
 e me ped[C]iu que me entreg[Am]asse a meus irm[D]ãos.

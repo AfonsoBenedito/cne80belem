@@ -1,10 +1,11 @@
 export default {
   slug: 'perdoa-senhor-o-nosso-dia',
   title: 'Perdoa Senhor (O Nosso Dia)',
+  author: 'Ana Xavier e Rui Falcão (letra), Barclay James Harvest (música)',
   tiktokUrl: 'https://www.tiktok.com/@heytmusica/video/7522894112106777889',
   youtubeId: 'TDcbmvwFI0g',
   key: 'G',
-  tags: ['oração', 'missa'],
+  tags: ['oração', 'missa', 'perdão'],
   lyricsWithChords: `{Intro: G D C G}
 
 [G]Perdoa, Se[Bm]nhor, o nosso [C]dia,   [Am]

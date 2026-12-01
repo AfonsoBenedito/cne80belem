@@ -1,11 +1,11 @@
 export default {
   slug: 'pai-melhor-amigo',
   title: 'Pai, Melhor Amigo',
-  author: '',
+  author: 'Simplus',
   youtubeId: '',
   soundcloudUrl: 'https://soundcloud.com/coro-do-cupav/pai',
   key: 'C',
-  tags: ['oração', 'missa'],
+  tags: ['oração', 'missa', 'encontro', 'ação de graças'],
   lyricsWithChords: `[C]Pai, assim Te vou chamar
 [C]Do Universo és Senhor
 [C]Mas não sinto dis[G]tância

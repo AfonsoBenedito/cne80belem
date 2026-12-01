@@ -1,10 +1,10 @@
 export default {
   slug: 'oracao-de-sao-pedro',
   title: 'Oração de São Pedro',
-  author: '',
+  author: 'Pe. Nuno Tovar de Lemos',
   youtubeId: 'quqZKmuj0LY',
   key: 'C',
-  tags: ['oração', 'missa'],
+  tags: ['oração', 'missa', 'encontro', 'pioneiros', 'entrada', 'ofertório', 'comunhão', 'ação de graças'],
   lyricsWithChords: `{Intro: C Dm Em F}
 
 [C]Foi por Ti que [Em]um dia [Dm]fui p'ra a[F]lém da praia

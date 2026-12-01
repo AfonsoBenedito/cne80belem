@@ -1,10 +1,10 @@
 export default {
   slug: 'oracao-de-santo-inacio',
   title: 'Oração de Santo Inácio',
-  author: '',
+  author: 'Santo Inácio de Loyola (letra) · Companhia de Jesus, Coimbra (música)',
   youtubeId: 'xpuB46CQ2ls',
   key: 'A',
-  tags: ['oração', 'missa', 'ofertório'],
+  tags: ['oração', 'missa', 'ofertório', 'ação de graças'],
   lyricsWithChords: `
     [A]Tomai Senh[Bm]or, e re[C#m]cebei                [Bm]
     t[F#m]oda a minha liberd[E]ade,[F#m]

@@ -1,11 +1,12 @@
 export const massMoments = [
   { value: 'entrada', label: 'Entrada' },
   { value: 'perdão', label: 'Perdão' },
-  { value: 'aleluia', label: 'Aleluia' },
+  { value: 'aleluia', label: 'Aclamação ao Evangelho (Aleluia)' },
   { value: 'ofertório', label: 'Ofertório' },
   { value: 'santo', label: 'Santo' },
   { value: 'cordeiro', label: 'Cordeiro' },
   { value: 'comunhão', label: 'Comunhão' },
+  { value: 'ação de graças', label: 'Ação de graças' },
   { value: 'final', label: 'Final' },
 ];
 
@@ -17,6 +18,7 @@ export const tagCategories = [
       { value: 'oração', label: 'Oração' },
       { value: 'animação', label: 'Animação' },
       { value: 'louvor', label: 'Louvor' },
+      { value: 'mariana', label: 'Mariana' },
     ],
   },
   {

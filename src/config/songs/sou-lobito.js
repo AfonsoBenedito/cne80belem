@@ -1,10 +1,10 @@
 export default {
   slug: 'sou-lobito',
   title: 'Sou Lobito',
-  author: 'CNE',
+  author: 'Corpo Nacional de Escutas',
   youtubeId: 'b-oXbatHEfg',
   key: 'C',
-  tags: ['lobitos'],
+  tags: ['animação', 'lobitos'],
   lyricsWithChords: `Sou l[C]obito asseado de ca[G]belo aos cara[C]cóis,
 quando sou bem comportado vou à[G] terra dos cow[C]boys.
 

@@ -1,11 +1,11 @@
 export default {
   slug: 'estrela-polar',
   title: 'Estrela Polar',
-  author: '',
+  author: 'Marie Thérèse Henderson (Gen Verde)',
   youtubeId: '1y07suA6SBU',
   key: 'Em',
   capo: 2,
-  tags: ['oração', 'missa'],
+  tags: ['oração', 'missa', 'encontro', 'entrada', 'ofertório', 'comunhão', 'ação de graças', 'final'],
   lyricsWithChords: `{Intro: Em C D Em Bm C D}
 
 [Em]Esta sede de te encontrar em [G]mim

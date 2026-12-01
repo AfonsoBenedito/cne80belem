@@ -1,11 +1,11 @@
 export default {
   slug: 'onde-deus-te-levar',
   title: 'Onde Deus Te Levar',
-  author: 'Schoenstatt',
+  author: 'Maria Durão (Simplus)',
   tiktokUrl: 'https://www.tiktok.com/@heytmusica/video/7466086215163415830',
   youtubeId: '1MbPbjf2Isg',
   key: 'A',
-  tags: ['oração'],
+  tags: ['animação', 'missa', 'encontro', 'entrada', 'ofertório', 'ação de graças', 'final'],
   lyricsWithChords: `[A]Podes achar que não t[C#m]ens p'ra onde [D]ir, nem que faz[E]er
 [A]Não sabes bem quem és aqu[C#m]i, neste m[D]undo tão grande e fr[E]io
 [D]Mas há qualquer coisa em t[E]i que te faz quer[A]er,

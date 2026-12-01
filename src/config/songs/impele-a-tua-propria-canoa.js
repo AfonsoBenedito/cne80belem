@@ -1,10 +1,10 @@
 export default {
   slug: 'impele-a-tua-propria-canoa',
   title: 'Impele a Tua Própria Canoa',
-  author: '',
+  author: 'Alexandre Reis e Pe. José Nuno',
   youtubeId: 'IieUUcEeNwE',
   key: 'G',
-  tags: ['animação', 'acampamento', 'encontro'],
+  tags: ['animação', 'missa', 'acampamento', 'encontro', 'caminheiros', 'entrada', 'final'],
   lyricsWithChords: `Não dei[G]xes cair teus o[Am7]lhos
 Não te [Bm7]deixes engan[C9]ar
 [G]Olha de frente os es[D]colhos

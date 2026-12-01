@@ -1,10 +1,10 @@
 export default {
   slug: 'entrega',
   title: 'Entrega',
-  author: '',
+  author: 'Maria Durão',
   youtubeId: 'AxiRaYoxERE',
   key: 'C',
-  tags: ['oração', 'missa', 'ofertório'],
+  tags: ['oração', 'missa', 'ofertório', 'ação de graças'],
   lyricsWithChords: `[C]Sei Senhor, que na [Am]vida,
 nem sempre temos [Dm]tudo, [F]tudo [G]dado.
 [C]Por isso, aqui [Am]estou

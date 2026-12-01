@@ -4,7 +4,7 @@ export default {
   author: '',
   youtubeId: 'PKAIedUxNUA',
   key: 'C',
-  tags: ['animação', 'acampamento', 'encontro'],
+  tags: ['missa', 'promessa', 'lobitos'],
   lyricsWithChords: `{R}[C]São Francisco de Assis
 Ensi[F]na cada lobi[G]to
 Como [C]há-de ser fel[Am]iz.

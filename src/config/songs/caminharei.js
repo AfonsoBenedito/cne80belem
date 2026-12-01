@@ -1,11 +1,11 @@
 export default {
   slug: 'caminharei',
   title: 'Caminharei',
-  author: 'Gen Rosso',
+  author: 'Alberto Marani',
   youtubeId: 'qvOVfUlyLmo',
   key: 'C',
   capo: 3,
-  tags: ['oração', 'louvor', 'acampamento', 'encontro'],
+  tags: ['oração', 'missa', 'encontro', 'entrada', 'final'],
   lyricsWithChords: `{R}[C]Caminharei, [Am]caminharei,
 [F]Pela tua estrada, [Dm]Senh[G]or,
 [C]Dá-me a tua mão, qu[Am]ero ficar,

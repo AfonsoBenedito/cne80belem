@@ -1,12 +1,12 @@
 export default {
   slug: 'oceans-where-feet-may-fail',
   title: 'Oceans (Where Feet May Fail)',
-  author: 'Hillsong United',
+  author: 'Matt Crocker, Joel Houston e Salomon Ligthelm (original) · CCVA Levi Alves (versão portuguesa)',
   tiktokUrl: 'https://www.tiktok.com/@heytmusica/video/7403033468285766945',
   youtubeId: 'PifkGE2pMGs',
   key: 'D',
   capo: 2,
-  tags: ['oração', 'louvor', 'missa'],
+  tags: ['oração', 'louvor', 'missa', 'comunhão', 'ação de graças', 'final'],
   lyricsWithChords: `{Intro: Am7 G C G F}
 
 [Am7]Tu me chamas [G]sobre as [C]águas
