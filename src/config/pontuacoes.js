@@ -118,7 +118,7 @@ export const pontuacoes = {
         },
         { date: '2026-11-21', name: 'Dia de Núcleo', points: { lobo: { casa: 2, presencas: 5 }, esquilo: { presencas: 3 } } },
         { date: '2026-11-28', name: 'Banco Alimentar', points: { lobo: {}, esquilo: { presencas: 1 } } },
-        { date: '2026-12-05', name: 'Dia da Sede / Material de Campo', points: { lobo: {grito: 5, presencas: 1, farda: 4}, esquilo: {grito: 0, presencas: 2, farda: 4} }  },
+        { date: '2026-12-05', name: 'Dia da Sede / Material de Campo', points: { lobo: {casa: 3, grito: 5, presencas: 1, farda: 4}, esquilo: {casa: 1, grito: 0, presencas: 2, farda: 4} }  },
         { date: '2026-12-12', name: "Preparação do ACANAT '26" },
         { date: '2026-12-19', name: "ACANAT '26" },
       ],
