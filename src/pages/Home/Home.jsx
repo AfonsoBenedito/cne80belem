@@ -9,18 +9,17 @@ import { srcSetFor } from '../../utils/responsiveImage';
 import { prefetchLikelyRoutes } from '../../utils/prefetchRoutes';
 import { noticias } from '../../config/noticias';
 import { documentos } from '../../config/documentos';
-import img01 from '../../assets/images/carousel/01.jpg';
-import img02 from '../../assets/images/carousel/02.jpeg';
-import img03 from '../../assets/images/carousel/03.jpg';
-import img04 from '../../assets/images/carousel/04.jpg';
-import img05 from '../../assets/images/carousel/05.jpg';
+import img06 from '../../assets/images/carousel/06.jpeg';
+import img07 from '../../assets/images/carousel/07.jpeg';
+import img08 from '../../assets/images/carousel/08.jpeg';
+import img09 from '../../assets/images/carousel/09.jpeg';
 import acagrupCover from '../../assets/images/noticias/acagrup-2026/cover.jpg';
-import joinPhoto from '../../assets/images/sections/exploradores-group.png';
+import joinPhoto from '../../assets/images/home/join.jpeg';
 import styles from './Home.module.css';
 
 const fichaInscricao = documentos.find((d) => d.name === 'Ficha de Inscrição')?.file;
 
-const carouselImages = [img01, acagrupCover, img02, img03, img04, img05];
+const carouselImages = [img06, img09, img08, acagrupCover, { src: img07, position: 'center 75%' }];
 
 const formatDate = (iso) =>
   new Intl.DateTimeFormat('pt-PT', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(iso));
@@ -170,7 +169,7 @@ export default function Home() {
             src={heroLoaded ? joinPhoto : undefined}
             srcSet={heroLoaded ? srcSetFor(joinPhoto) : undefined}
             sizes="(max-width: 768px) 100vw, 560px"
-            alt="Exploradores do Agrupamento 80 numa atividade no bosque"
+            alt="Escuteiros do Agrupamento 80 num miradouro sobre o mar"
             className={styles.joinPhoto}
             loading="lazy"
             decoding="async"
