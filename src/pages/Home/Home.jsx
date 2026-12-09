@@ -14,7 +14,7 @@ import img07 from '../../assets/images/carousel/07.jpeg';
 import img08 from '../../assets/images/carousel/08.jpeg';
 import img09 from '../../assets/images/carousel/09.jpeg';
 import acagrupCover from '../../assets/images/noticias/acagrup-2026/cover.jpg';
-import joinPhoto from '../../assets/images/sections/exploradores-group.png';
+import joinPhoto from '../../assets/images/home/join.jpeg';
 import styles from './Home.module.css';
 
 const fichaInscricao = documentos.find((d) => d.name === 'Ficha de Inscrição')?.file;
@@ -169,7 +169,7 @@ export default function Home() {
             src={heroLoaded ? joinPhoto : undefined}
             srcSet={heroLoaded ? srcSetFor(joinPhoto) : undefined}
             sizes="(max-width: 768px) 100vw, 560px"
-            alt="Exploradores do Agrupamento 80 numa atividade no bosque"
+            alt="Escuteiros do Agrupamento 80 num miradouro sobre o mar"
             className={styles.joinPhoto}
             loading="lazy"
             decoding="async"
