@@ -178,7 +178,10 @@ export default function Carousel({ images, onFirstImageLoad }) {
         // track fires a bubbling lostpointercapture from the img that must not end the drag
         onLostPointerCapture={(e) => { if (e.target === e.currentTarget) finishDrag(e, false); }}
       >
-        {images.map((src, index) => (
+        {images.map((image, index) => {
+          // A photo may be { src, position } when its subject sits off-centre (a portrait in a wide hero)
+          const src = image.src ?? image;
+          return (
           <div
             key={index}
             className={styles.slide}
@@ -199,6 +202,7 @@ export default function Carousel({ images, onFirstImageLoad }) {
               onError={index === 0 ? markFirstLoaded : undefined}
               alt={`Atividade do Agrupamento 80, fotografia ${index + 1} de ${count}`}
               className={styles.image}
+              style={image.position ? { objectPosition: image.position } : undefined}
               loading={index === 0 ? 'eager' : 'lazy'}
               fetchPriority={index === 0 ? 'high' : 'auto'}
               decoding={index === 0 ? 'sync' : 'async'}
@@ -206,7 +210,8 @@ export default function Carousel({ images, onFirstImageLoad }) {
             />
             )}
           </div>
-        ))}
+          );
+        })}
       </div>
 
       <div className={styles.overlay} />
