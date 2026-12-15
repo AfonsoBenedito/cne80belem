@@ -2,7 +2,7 @@
 // de Unidade 2026/2027. The sheet is the authority: each activity's `points` holds each
 // patrulha's value in each of the sheet's columns, as the sheet has it (a column left out is 0),
 // and a day's total is the sheet's TOTAL. Presenças and Farda (`lost`) count faltas: the sheet
-// stores them positive and subtracts them (TOTAL = SUM(G:J) - SUM(K:L)), so here they're points
+// stores them positive and subtracts them (TOTAL = SUM(G:J) - K - L / 2: a Farda falta is half), so here they're points
 // lost too, in the totals and wherever a category is shown on its own (`catValue`). `details` is
 // an activity's own scoring sheet (the hidden sheets, like Raid), shown as its breakdown; it never counts towards a
 // total (the Pontuações sheet holds the result it led to, e.g. 50 or 25 in Atividade principal).
@@ -21,8 +21,8 @@ export const categorias = [
   { key: 'sala', label: 'Tarefa de sala', emoji: '🧩', about: 'As missões que a patrulha faz durante a reunião, na sede.', tip: 'Dividam bem as tarefas: cada um faz a sua parte.' },
   { key: 'casa', label: 'Tarefa de casa', emoji: '🏠', about: 'O desafio para fazer em casa e trazer na reunião seguinte.', tip: 'Combinem na reunião quem faz o quê durante a semana.' },
   { key: 'grito', label: 'Grito', emoji: '📣', about: 'O grito da patrulha: quanto mais alto e afinado, mais pontos!', tip: 'Ensaiem o grito juntos até sair bem alto!' },
-  { key: 'presencas', label: 'Presenças', emoji: '🙋', lost: true, about: 'Cada falta de um elemento da patrulha conta como pontos perdidos.', tip: 'Lembrem-se uns aos outros das reuniões: cada falta conta!' },
-  { key: 'farda', label: 'Farda', emoji: '👕', lost: true, about: 'Vir sem a farda completa conta como pontos perdidos.', tip: 'Preparem a farda na véspera: lenço, camisa e tudo!' },
+  { key: 'presencas', label: 'Presenças', emoji: '🙋', lost: 1, about: 'Cada falta de um elemento da patrulha conta como pontos perdidos.', tip: 'Lembrem-se uns aos outros das reuniões: cada falta conta!' },
+  { key: 'farda', label: 'Farda', emoji: '👕', lost: 0.5, about: 'Cada peça da farda que falta ou está errada tira meio ponto à patrulha.', tip: 'Preparem a farda na véspera: lenço, camisa e tudo!' },
 ];
 
 // `mock`: true shows the page with invented points (the band says "Dados de exemplo")
@@ -118,7 +118,7 @@ export const pontuacoes = {
         },
         { date: '2026-11-21', name: 'Dia de Núcleo', points: { lobo: { casa: 2, presencas: 5 }, esquilo: { presencas: 3 } } },
         { date: '2026-11-28', name: 'Banco Alimentar', points: { lobo: {}, esquilo: { presencas: 1 } } },
-        { date: '2026-12-05', name: 'Dia da Sede / Material de Campo', points: { lobo: {casa: 3, grito: 5, presencas: 1, farda: 4}, esquilo: {casa: 1, grito: 0, presencas: 2, farda: 4} }  },
+        { date: '2026-12-05', name: 'Dia da Sede / Material de Campo', points: { lobo: { casa: 3, grito: 5, presencas: 1, farda: 8 }, esquilo: { casa: 1, presencas: 2, farda: 8 } } },
         { date: '2026-12-12', name: "Preparação do ACANAT '26" },
         { date: '2026-12-19', name: "ACANAT '26" },
       ],
@@ -151,12 +151,14 @@ export const pontuacoes = {
   ],
 };
 
-const LOST = new Set(categorias.filter((c) => c.lost).map((c) => c.key));
+// What each falta takes away: a whole point for Presenças, half for Farda (the sheet's TOTAL is
+// SUM(G:J) - K - L / 2)
+const LOST = Object.fromEntries(categorias.filter((c) => c.lost).map((c) => [c.key, c.lost]));
 
 // One category's value for a patrulha on a day, as shown on its own: faltas are points lost
 export const catValue = (activity, key, cat) => {
   const v = activity.points?.[key]?.[cat] ?? 0;
-  return LOST.has(cat) ? -v : v;
+  return LOST[cat] ? -v * LOST[cat] : v;
 };
 
 // The sheet's TOTAL: the points scored minus the faltas
