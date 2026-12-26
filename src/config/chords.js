@@ -130,6 +130,11 @@ export const chordDb = {
     { fingers: [-1, -1, 4, 2, 2, 2], startFret: 2 },
     { fingers: [2, 4, 4, 2, 2, 2], startFret: 2 },
   ],
+  'F#': [
+    { fingers: [2, 4, 4, 3, 2, 2], startFret: 2 },
+    { fingers: [-1, -1, 4, 3, 2, 2], startFret: 2 },
+    { fingers: [-1, 9, 11, 11, 11, 9], startFret: 9 },
+  ],
   'C#m': [
     { fingers: [-1, 4, 6, 6, 5, 4], startFret: 4 },
     { fingers: [9, 11, 11, 9, 9, 9], startFret: 9 },
