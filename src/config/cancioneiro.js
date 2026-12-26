@@ -42,6 +42,7 @@ import eOMeuCorpo from './songs/e-o-meu-corpo';
 import tomoEstePaoEEsteVinho from './songs/tomo-este-pao-e-este-vinho';
 import aveMariaGratiaPlena from './songs/ave-maria-gratia-plena';
 import eImpossivel from './songs/e-impossivel';
+import oNossoAzul from './songs/o-nosso-azul';
 
 export const cancoes = [
   soproLeve,
@@ -88,4 +89,5 @@ export const cancoes = [
   tomoEstePaoEEsteVinho,
   aveMariaGratiaPlena,
   eImpossivel,
+  oNossoAzul,
 ];
