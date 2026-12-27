@@ -2,6 +2,7 @@ import { parseStanza } from './parseStanza';
 import { jsPDF } from 'jspdf';
 import { transposeChord, chordToSolfege } from '../config/chords';
 import { registerNunito } from './pdfFonts';
+import { songPdfSubtitle, fitText } from './songPdfHeader';
 import { normalize } from './normalize';
 import { printableCoverText } from './printableCoverText';
 import faviconUrl from '/favicon.png';
@@ -13,14 +14,6 @@ const GRAY = [115, 115, 115];
 const GRAY_LIGHT = [220, 220, 220];
 const LIGHT_GREEN = [230, 243, 240];
 const WHITE = [255, 255, 255];
-
-// Cuts text to maxW with an ellipsis, in whatever font and size are set
-function fitText(doc, text, maxW) {
-  if (doc.getTextWidth(text) <= maxW) return text;
-  let t = text;
-  while (t.length > 1 && doc.getTextWidth(`${t}…`) > maxW) t = t.slice(0, -1);
-  return `${t.trimEnd()}…`;
-}
 
 // "Missa de Páscoa" → missa-de-pascoa; a title with no usable letters falls back to cancioneiro
 function fileSlug(title) {
@@ -136,7 +129,7 @@ function drawLogo(doc, data, x, y, size) {
 //  SHARED: Song header bar
 // ══════════════════════════════════════════════
 
-function drawSongHeader(doc, song, pageW, marginLeft, marginRight, logoData) {
+function drawSongHeader(doc, song, pageW, marginLeft, marginRight, logoData, includeChords) {
   const barHeight = 28;
 
   doc.setFillColor(...GREEN);
@@ -149,14 +142,16 @@ function drawSongHeader(doc, song, pageW, marginLeft, marginRight, logoData) {
   doc.setFont('Nunito', 'bold');
   doc.setFontSize(16);
   doc.setTextColor(...WHITE);
-  const titleY = song.author ? 14 : 17;
+  const subtitle = songPdfSubtitle(song, includeChords);
+  const titleY = subtitle ? 14 : 17;
   doc.text(song.title, textX, titleY);
 
-  if (song.author) {
+  if (subtitle) {
     doc.setFont('Nunito', 'normal');
     doc.setFontSize(8.5);
     doc.setTextColor(200, 210, 205);
-    doc.text(song.author, textX, titleY + 5);
+    const maxW = pageW - marginLeft - marginRight - PAGE_LOGO_MM.header - 3;
+    doc.text(subtitle === song.author ? subtitle : fitText(doc, subtitle, maxW), textX, titleY + 5);
   }
 
   return barHeight + 8;
@@ -528,13 +523,15 @@ function renderBookletSongPage(doc, song, logoData, ox, oy, pw, ph, pageNum, sta
     doc.setFont('Nunito', 'bold');
     doc.setFontSize(9.5);
     doc.setTextColor(...WHITE);
-    doc.text(song.title, contentX, oy + (song.author ? 7 : 9));
+    const subtitle = songPdfSubtitle(song, includeChords);
+    doc.text(song.title, contentX, oy + (subtitle ? 7 : 9));
 
-    if (song.author) {
+    if (subtitle) {
       doc.setFont('Nunito', 'normal');
       doc.setFontSize(6.5);
       doc.setTextColor(200, 210, 205);
-      doc.text(song.author, contentX, oy + 11);
+      const maxW = contentW - BOOKLET_LOGO_MM.header - 3;
+      doc.text(subtitle === song.author ? subtitle : fitText(doc, subtitle, maxW), contentX, oy + 11);
     }
 
     y = oy + barH + 5;
@@ -800,7 +797,7 @@ export async function generateCompilationPdf({ songs, title: rawTitle, descripti
   songs.forEach((song) => {
     doc.addPage();
     doc.outline.add(null, song.title, { pageNumber: doc.getNumberOfPages() });
-    const startY = drawSongHeader(doc, song, pageW, marginLeft, marginRight, logoData);
+    const startY = drawSongHeader(doc, song, pageW, marginLeft, marginRight, logoData, includeChords);
     const availableH = maxY - startY;
 
     let numCols = isHorizontal ? 1 : 2;

@@ -2,6 +2,7 @@ import { parseStanza } from './parseStanza';
 import { jsPDF } from 'jspdf';
 import { transposeChord } from '../config/chords';
 import { registerNunito } from './pdfFonts';
+import { songPdfSubtitle, fitText } from './songPdfHeader';
 import faviconUrl from '/favicon.png';
 
 const GREEN = [84, 155, 139];
@@ -127,14 +128,15 @@ export async function generateSongPdf(song, semitones = 0, showChords = true) {
   doc.setFont('Nunito', 'bold');
   doc.setFontSize(18);
   doc.setTextColor(255, 255, 255);
-  const titleY = song.author ? 15 : 18;
+  const subtitle = songPdfSubtitle(song, showChords);
+  const titleY = subtitle ? 15 : 18;
   doc.text(song.title, textX, titleY);
 
-  if (song.author) {
+  if (subtitle) {
     doc.setFont('Nunito', 'normal');
     doc.setFontSize(9);
     doc.setTextColor(200, 210, 205);
-    doc.text(song.author, textX, titleY + 5.5);
+    doc.text(subtitle === song.author ? subtitle : fitText(doc, subtitle, contentW - 25), textX, titleY + 5.5);
   }
 
   y = headerH + 10;
